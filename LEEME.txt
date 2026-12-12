@@ -1,0 +1,14 @@
+SAICO · PORTAFOLIO INFINITO
+
+Cómo subirlo gratis (cualquiera sirve):
+1. Netlify Drop: entra a app.netlify.com/drop y arrastra esta carpeta completa. Te da un link al instante.
+2. GitHub Pages: sube todo a un repositorio y activa Pages en Settings > Pages.
+3. Vercel: crea un proyecto nuevo y sube la carpeta.
+
+Importante: sube la carpeta completa (index.html + img + w). No cambies los nombres de los archivos.
+
+Los 45 reels vienen dentro de la carpeta v/ y se reproducen en la propia página.
+Publicado en hosting, el video horizontal de YouTube también se ve incrustado.
+
+Para agregar piezas: copia la imagen en la carpeta w/ y añade una línea en la lista
+del frente que corresponda (ILUS, MONT, FOTO, SOC, BRAND, LOGOS) dentro de index.html.
