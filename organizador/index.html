@@ -12,6 +12,8 @@
 <link rel="manifest" href="manifest.json">
 <script src="firebase-config.js?v=2"></script>
 <link rel="icon" href="img/icon-192.png">
+<link rel="preload" as="image" href="img/oficina.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/px-cabeza.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -85,7 +87,7 @@ img.px{image-rendering:pixelated}
 @keyframes air{0%{transform:translateY(0);opacity:0}30%{opacity:.7}100%{transform:translateY(5cqw);opacity:0}}
 
 /* objetos vivos: recortes de la escena que reaccionan al mouse o al toque */
-.stage>.hot{pointer-events:auto;position:absolute;border:0;padding:0;margin:0;background-color:transparent;background-image:url(img/oficina.jpg);background-repeat:no-repeat;cursor:inherit;
+.stage>.hot{pointer-events:auto;position:absolute;border:0;padding:0;margin:0;background-color:transparent;background-image:url(img/oficina.webp);background-repeat:no-repeat;cursor:inherit;
  -webkit-mask:radial-gradient(closest-side,#000 72%,transparent 100%);mask:radial-gradient(closest-side,#000 72%,transparent 100%);transform-origin:50% 85%;transition:transform .35s var(--ease),filter .35s;z-index:1}
 .stage>.hot:focus-visible{outline:2px dashed var(--or);outline-offset:4px}
 .stage.has-video>.hot{background-image:none!important;-webkit-mask:none;mask:none;border-radius:50%}
@@ -121,8 +123,8 @@ img.px{image-rendering:pixelated}
 </style>
 <div id="boot" role="button" aria-label="Encender el organizador" tabindex="0">
  <div id="scene"><div class="stage" id="stage">
-  <img src="img/oficina.jpg" alt="" decoding="async">
-  <video id="vbg" muted loop autoplay playsinline preload="auto" poster="img/oficina.jpg"></video>
+  <img src="img/oficina.webp" alt="" decoding="async">
+  <video id="vbg" muted loop autoplay playsinline preload="auto" poster="img/oficina.webp"></video>
   <div class="beam"><i style="left:15.58%;top:13.47%"></i><i style="left:17.55%;top:19.87%;animation-delay:2s"></i><i style="left:14.59%;top:15.60%;animation-delay:4s"></i><i style="left:19.53%;top:17.74%;animation-delay:6s"></i><i style="left:16.56%;top:24.13%;animation-delay:8s"></i><i style="left:18.54%;top:11.34%;animation-delay:3s"></i><i style="left:21.50%;top:22.00%;animation-delay:7s"></i></div>
   <div class="roomflick"></div>
   <button type="button" class="hot fx-glitch" data-hot="póster del lobo" aria-label="póster del lobo" style="left:61.93%;top:10.93%;width:19.57%;height:44.12%;background-size:510.948% 226.666%;background-position:77.004% 19.562%"></button>
@@ -217,6 +219,10 @@ img.px{image-rendering:pixelated}
 .acct.on{color:var(--ok);border-color:rgba(62,240,168,.45)}.acct.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .acct.busy i{background:var(--or);animation:blink .6s steps(1) infinite}.acct.off i{background:var(--bad)}
 @media(max-width:480px){.acct span{display:none}.acct{padding:0 12px}}
+.acct-out{display:flex;align-items:center;gap:6px;background:none;border:1px solid rgba(255,77,109,.45);border-radius:10px;height:44px;padding:0 12px;font:400 18px var(--vt);color:#ff8fa3}.acct-out svg{width:18px;height:18px}.acct-out[hidden]{display:none}
+.acct:not(.on):not(.busy){color:#fff;border-color:transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box}
+@media(max-width:480px){.acct-out span{display:none}}
+.locked .lockable{opacity:.55}
 .snd{background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;display:grid;place-items:center;color:var(--or2);padding:0}.snd svg{width:22px;height:22px}.snd .x{display:none}.snd.off{color:var(--mut)}.snd.off .x{display:block}.snd.off .w{display:none}
 .clock{font:400 22px/1 var(--vt);color:var(--mut);margin-left:auto;white-space:nowrap}
 .cams{display:flex;gap:6px;flex-wrap:wrap}
@@ -241,6 +247,7 @@ img.px{image-rendering:pixelated}
     <button class="logo" id="logo" aria-label="Salir al PC" title="Salir al PC"><img class="lw" src="img/lobo-logo.png" alt=""><img src="img/logo-px.png" class="px" alt="Saico"></button>
     <button class="rec" id="rec" aria-label="Grabando"><i></i>REC</button>
     <button class="acct" id="acctBtn" aria-label="Cuenta y sincronización"><i id="syncDot"></i><span id="syncTxt">LOCAL</span></button>
+    <button class="acct-out" id="outBtn" hidden aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H10"/></svg><span>SALIR</span></button>
     <button class="snd" id="snd" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <nav class="cams" id="nav">
       <a class="cam" href="#inicio"><small>CAM 01</small><span>INICIO</span></a>
@@ -325,7 +332,7 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
     <div class="glass an tilt" style="--i:3"><div class="hd"><h2>PRÓXIMOS</h2><a href="#calendario">ver agenda ›</a></div><div id="homeEv"></div></div>
     <div class="glass an tilt" style="--i:4"><div class="hd"><h2 id="homeMeterT">MEDIDOR</h2><a href="#finanzas">ver dinero ›</a></div><div id="homeMeter"></div></div>
   </div>
-  <div class="sample"><span>Arranca con datos de ejemplo. Todo se guarda en este dispositivo.</span><button id="reset">EMPEZAR EN BLANCO</button><button id="demo">VOLVER AL EJEMPLO</button><button id="replay">VER INTRO</button></div>
+  <div class="sample"><span>Datos de ejemplo hasta que inicies sesión. Con tu cuenta todo se sincroniza entre dispositivos.</span><button id="reset">EMPEZAR EN BLANCO</button><button id="demo">VOLVER AL EJEMPLO</button><button id="replay">VER INTRO</button></div>
 </section>
 
 <!-- CAM 02 · AGENDA -->
@@ -821,7 +828,7 @@ const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);if(m<1)return'AHORA';if(m
 function renderNotes(){
   const list=S.notes.filter(n=>!nQ||n.text.toLowerCase().includes(nQ)).sort((a,b)=>(b.pin-a.pin)||(b.ts-a.ts));
   $('#nCount').textContent=pad(S.notes.length)+' NOTAS';
-  $('#notesGrid').innerHTML=list.map((n,i)=>`<div class="glass note ${n.pin?'pin':''}" style="--c:${NC[n.color]||NC.or};--i:${i}" data-note="${n.id}">${n.pin?'<span class="pinmark">◆ FIJADA</span>':''}<div class="ntx" contenteditable="true" spellcheck="false" data-edit="${n.id}">${esc(n.text)}</div><small>${ago(n.ts)}</small><div class="nact"><button class="pinb" data-npin="${n.id}">${n.pin?'DESFIJAR':'FIJAR'}</button><button data-ntodo="${n.id}">→ TAREA</button><button data-ncol="${n.id}">COLOR</button><button data-del="notes:${n.id}" aria-label="Borrar nota">BORRAR</button></div></div>`).join('')||empty(nQ?'NADA COINCIDE CON LA BÚSQUEDA.':'SIN NOTAS. ESCRIBE LA PRIMERA ARRIBA.');
+  $('#notesGrid').innerHTML=list.map((n,i)=>`<div class="glass note ${n.pin?'pin':''}" style="--c:${NC[n.color]||NC.or};--i:${i}" data-note="${n.id}">${n.pin?'<span class="pinmark">◆ FIJADA</span>':''}<div class="ntx" contenteditable="${canEdit()?'true':'false'}" spellcheck="false" data-edit="${n.id}">${esc(n.text)}</div><small>${ago(n.ts)}</small><div class="nact"><button class="pinb" data-npin="${n.id}">${n.pin?'DESFIJAR':'FIJAR'}</button><button data-ntodo="${n.id}">→ TAREA</button><button data-ncol="${n.id}">COLOR</button><button data-del="notes:${n.id}" aria-label="Borrar nota">BORRAR</button></div></div>`).join('')||empty(nQ?'NADA COINCIDE CON LA BÚSQUEDA.':'SIN NOTAS. ESCRIBE LA PRIMERA ARRIBA.');
 }
 $('#nColors').onclick=e=>{const b=e.target.closest('[data-nc]');if(!b)return;nColor=b.dataset.nc;$$('.dotc').forEach(x=>x.classList.toggle('on',x===b));SFX.key()};
 $('#nForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#nText').value.trim();if(!t)return;S.notes.unshift({id:uid(),text:t,color:nColor,pin:false,ts:Date.now()});$('#nText').value='';save();renderNotes();toast('NOTA GUARDADA');SFX.ok();const[x,y]=center($('#notesGrid'));bits(x,y-40,14,90)});
@@ -835,6 +842,15 @@ $('#notesGrid').addEventListener('click',e=>{const b=e.target.closest('button');
 });
 $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolfCam?'img/px-cabeza-cam.png':'img/px-cabeza.png';staticBurst(150);const[x,y]=center(el);bits(x,y,14,90);SFX.howl()};
 
+
+
+/* ---------- sin sesión no se puede agregar ni editar ---------- */
+const canEdit=()=>!window.SAICO_FIREBASE||(window.saicoAuthed?.()??false);
+const GUARD='[data-quick],[data-add],#fab,#fAdd,[data-tog-ev],[data-tog-td],[data-pay],[data-del],[data-abono],#reset,#demo,[data-npin],[data-ntodo],[data-ncol],#qForm button,#nForm button,#qText,#nText,#qPrio';
+document.addEventListener('click',e=>{const t=e.target.closest(GUARD);if(t&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
+document.addEventListener('focusin',e=>{const t=e.target;if((t.matches?.('#qText,#nText')||t.isContentEditable)&&!canEdit()){t.blur();window.saicoAsk?.()}},true);
+document.addEventListener('submit',e=>{if(['qForm','nForm','qaForm','dForm'].includes(e.target.id)&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
+if(window.SAICO_FIREBASE)document.body.classList.add('locked');
 
 /* ---------- SINCRONIZACIÓN CON UNA CUENTA (Firebase) ---------- */
 (()=>{const CFG=window.SAICO_FIREBASE,btn=$('#acctBtn'),txt=$('#syncTxt');
@@ -860,6 +876,7 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
   auth.getRedirectResult().catch(e=>msg(em(e)));
   auth.onAuthStateChanged(async u=>{
    user=u;if(unsub){unsub();unsub=null}
+   $('#outBtn').hidden=!u;document.body.classList.toggle('locked',!u);$$('[data-edit]').forEach(e=>e.contentEditable=u?'true':'false');
    if(!u){state('off','INICIAR SESIÓN');if(!$('#app').hidden&&!ss.get('saico-skipacct'))setTimeout(()=>{if(!user&&!$('#acct').open)showAcct()},700);return}
    state('busy','SINCRONIZANDO');ref=db.collection('usuarios').doc(u.uid);
    try{const snap=await ref.get();const d=snap.exists&&snap.data();
@@ -878,6 +895,8 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
  }catch(e){state('off','SIN CONEXIÓN')}})();
  function push(now){if(!user||!ref)return;clearTimeout(pushT);pushT=setTimeout(()=>{ref.set({json:JSON.stringify(S),ts:S._ts||Date.now(),dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]}).catch(()=>state('off','SIN CONEXIÓN'))},now?0:700)}
  window.saicoPush=()=>push(false);
+ window.saicoAuthed=()=>!!user;
+ window.saicoAsk=()=>{toast('INICIA SESIÓN PARA AGREGAR O EDITAR');showAcct()};
  window.saicoAfterShow=()=>{if(auth&&!user&&!ss.get('saico-skipacct'))setTimeout(()=>{if(!user&&!$('#acct').open)showAcct()},1200)};
  $('#gBtn').onclick=async()=>{msg('Abriendo Google…');const p=new firebase.auth.GoogleAuthProvider();
    const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -885,6 +904,7 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
  $('#acctForm').addEventListener('submit',async e=>{e.preventDefault();if(user){$('#acct').close();return}msg('Entrando…');try{await auth.signInWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('SESIÓN INICIADA')}catch(er){msg(em(er))}});
  $('#aNew').onclick=async()=>{msg('Creando cuenta…');try{await auth.createUserWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('CUENTA CREADA')}catch(er){msg(em(er))}};
  $('#aReset').onclick=async()=>{const m=$('#aEmail').value.trim();if(!m){msg('Escribe tu correo primero.');return}try{await auth.sendPasswordResetEmail(m);msg('Te enviamos un correo para cambiar la clave.')}catch(er){msg(em(er))}};
+ $('#outBtn').onclick=async()=>{if(!auth)return;await auth.signOut();SFX.close();toast('SESIÓN CERRADA')};
  $('#aSkip').onclick=()=>{ss.set('saico-skipacct','1');$('#acct').close();toast('PUEDES ENTRAR CUANDO QUIERAS DESDE EL BOTÓN DE ARRIBA')};
  $('#aOut').onclick=async()=>{await auth.signOut();toast('SESIÓN CERRADA · LOS DATOS SIGUEN EN ESTE DISPOSITIVO');$('#acct').close()};
 })();
