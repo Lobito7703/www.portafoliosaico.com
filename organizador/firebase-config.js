@@ -1,11 +1,11 @@
-// Pega aquí la configuración de tu proyecto de Firebase (Configuración del proyecto → Tus apps → Web).
-// Mientras esté en null, la app funciona solo en este dispositivo.
-window.SAICO_FIREBASE = null;
-/* Ejemplo:
+// Configuración pública del proyecto de Firebase "organizador-saico".
+// No es una contraseña: identifica el proyecto. La seguridad la dan las reglas de Firestore
+// (cada cuenta solo puede leer y escribir sus propios datos).
 window.SAICO_FIREBASE = {
-  apiKey: "....",
-  authDomain: "saico-organizador.firebaseapp.com",
-  projectId: "saico-organizador",
-  appId: "...."
+  apiKey: "AIzaSyDL8VfhGbnpxODnAzU-jV_Ksyf33fL6yYo",
+  authDomain: "organizador-saico.firebaseapp.com",
+  projectId: "organizador-saico",
+  storageBucket: "organizador-saico.firebasestorage.app",
+  messagingSenderId: "133003146752",
+  appId: "1:133003146752:web:665b907a66ba1783f54ae5"
 };
-*/
