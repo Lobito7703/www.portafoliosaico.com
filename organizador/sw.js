@@ -1,5 +1,5 @@
 // Guarda la app para que abra sin internet cuando está instalada en el celular.
-const CACHE = 'saico-org-v7';
+const CACHE = 'saico-org-v8';
 const FILES = ['./', './index.html', './manifest.json', './firebase-config.js?v=2',
   './img/oficina.webp', './img/oficina.mp4', './img/px-cabeza.png', './img/px-cabeza-cam.png', './img/lobo-logo.png', './img/px-retrato.png', './img/px-retrato-cam.png', './img/px-fine.png',
   './img/px-fine-cam.png', './img/px-lego.png', './img/logo-px.png', './img/icon-192.png', './img/icon-512.png'];
