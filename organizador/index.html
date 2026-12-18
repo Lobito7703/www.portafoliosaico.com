@@ -558,7 +558,7 @@ dialog input,dialog select{min-height:48px;border:1px solid var(--line);border-r
     <div class="dact"><button type="button" class="btn g" id="aOut">CERRAR SESIÓN</button><button type="button" class="btn" data-close>LISTO</button></div>
   </div>
   <p class="lbl" id="aMsg" style="margin:0;color:var(--or2)"></p>
-  <div class="dact" id="aLater"><button type="button" class="btn g" data-close>USAR SIN CUENTA</button></div>
+  <div class="dact" id="aLater"><button type="button" class="btn g" id="aSkip">AHORA NO</button></div>
 </form></dialog>
 <div class="toast" id="toast"><img class="px" src="img/px-cabeza.png" alt=""><span id="toastT"></span></div>
 
@@ -841,11 +841,12 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
  const ERR={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Contraseña incorrecta.','auth/user-not-found':'No existe una cuenta con ese correo.','auth/email-already-in-use':'Ya existe una cuenta con ese correo: usa ENTRAR.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'Ese correo no es válido.','auth/popup-blocked':'El navegador bloqueó la ventana. Intenta con correo.','auth/network-request-failed':'Sin conexión. Intenta de nuevo.','auth/unauthorized-domain':'Este dominio no está autorizado en Firebase (Authentication → Settings → Authorized domains).'};
  const em=e=>ERR[e&&e.code]||('No se pudo: '+(e&&e.message||e));
  function showAcct(){ $('#acctOut').hidden=!!user;$('#acctIn').hidden=!user;$('#aLater').hidden=!!user;
-   $('#acctT').textContent=user?'CUENTA CONECTADA':'IDENTIFÍCATE, GUARDIA';
+   $('#acctT').textContent=user?'CUENTA CONECTADA':'IDENTIFÍCATE, GUARDIA';$('#aOut').textContent='CERRAR SESIÓN';
    if(user){$('#aWho').textContent=user.email||user.displayName||'tu cuenta';$('#aLast').textContent=lastSync?'ÚLTIMA SINCRONIZACIÓN: '+new Date(lastSync).toLocaleTimeString('es-CO'):'SINCRONIZANDO…'}
    msg('');$('#acct').showModal();SFX.open()}
  btn.onclick=()=>{if(!CFG){toast('SINCRONIZACIÓN DISPONIBLE EN LA APP PUBLICADA');return}showAcct()};
  if(!CFG){state('','LOCAL');return}
+ state('busy','CONECTANDO');
  const load=src=>new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
  const V='https://cdn.jsdelivr.net/npm/firebase@10.14.1/';
  state('busy','CONECTANDO');
@@ -856,7 +857,7 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
   auth.getRedirectResult().catch(e=>msg(em(e)));
   auth.onAuthStateChanged(async u=>{
    user=u;if(unsub){unsub();unsub=null}
-   if(!u){state('off','SIN CUENTA');let asked=false;try{asked=localStorage.getItem('saico-askacct')==='1'}catch(e){}if(!asked&&!$('#app').hidden){try{localStorage.setItem('saico-askacct','1')}catch(e){}setTimeout(showAcct,900)}return}
+   if(!u){state('off','INICIAR SESIÓN');if(!$('#app').hidden&&!ss.get('saico-skipacct'))setTimeout(()=>{if(!user&&!$('#acct').open)showAcct()},700);return}
    state('busy','SINCRONIZANDO');ref=db.collection('usuarios').doc(u.uid);
    try{const snap=await ref.get();const d=snap.exists&&snap.data();
     if(d&&d.json&&(d.ts||0)>(S._ts||0)){S=JSON.parse(d.json);if(!S.notes)S.notes=[];saveLocal();render();toast('DATOS CARGADOS DE TU CUENTA')}
@@ -864,7 +865,7 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
    }catch(e){state('off','SIN CONEXIÓN')}
    unsub=ref.onSnapshot({includeMetadataChanges:true},snap=>{
     if(snap.metadata.hasPendingWrites){state('busy','GUARDANDO');return}
-    state(snap.metadata.fromCache?'off':'on',snap.metadata.fromCache?'SIN CONEXIÓN':'EN LÍNEA');
+    state(snap.metadata.fromCache?'off':'on',snap.metadata.fromCache?'SIN CONEXIÓN':'EN LÍNEA · '+((user.email||'').split('@')[0]||'CUENTA').toUpperCase().slice(0,12));
     if(!snap.metadata.fromCache)lastSync=Date.now();
     const d=snap.data();if(d&&d.json&&(d.ts||0)>(S._ts||0)){S=JSON.parse(d.json);if(!S.notes)S.notes=[];saveLocal();
      const f=document.activeElement;if(!(f&&(f.isContentEditable||/INPUT|TEXTAREA/.test(f.tagName))))render();toast('ACTUALIZADO DESDE OTRO DISPOSITIVO')}
@@ -874,12 +875,14 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
  }catch(e){state('off','SIN CONEXIÓN')}})();
  function push(now){if(!user||!ref)return;clearTimeout(pushT);pushT=setTimeout(()=>{ref.set({json:JSON.stringify(S),ts:S._ts||Date.now(),dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]}).catch(()=>state('off','SIN CONEXIÓN'))},now?0:700)}
  window.saicoPush=()=>push(false);
+ window.saicoAfterShow=()=>{if(auth&&!user&&!ss.get('saico-skipacct'))setTimeout(()=>{if(!user&&!$('#acct').open)showAcct()},1200)};
  $('#gBtn').onclick=async()=>{msg('Abriendo Google…');const p=new firebase.auth.GoogleAuthProvider();
    const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
    try{if(standalone)await auth.signInWithRedirect(p);else await auth.signInWithPopup(p);msg('')}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){try{await auth.signInWithRedirect(p)}catch(e2){msg(em(e2))}}else msg(em(e))}};
  $('#acctForm').addEventListener('submit',async e=>{e.preventDefault();if(user){$('#acct').close();return}msg('Entrando…');try{await auth.signInWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('SESIÓN INICIADA')}catch(er){msg(em(er))}});
  $('#aNew').onclick=async()=>{msg('Creando cuenta…');try{await auth.createUserWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('CUENTA CREADA')}catch(er){msg(em(er))}};
  $('#aReset').onclick=async()=>{const m=$('#aEmail').value.trim();if(!m){msg('Escribe tu correo primero.');return}try{await auth.sendPasswordResetEmail(m);msg('Te enviamos un correo para cambiar la clave.')}catch(er){msg(em(er))}};
+ $('#aSkip').onclick=()=>{ss.set('saico-skipacct','1');$('#acct').close();toast('PUEDES ENTRAR CUANDO QUIERAS DESDE EL BOTÓN DE ARRIBA')};
  $('#aOut').onclick=async()=>{await auth.signOut();toast('SESIÓN CERRADA · LOS DATOS SIGUEN EN ESTE DISPOSITIVO');$('#acct').close()};
 })();
 
@@ -1027,7 +1030,7 @@ function exitToPC(){
   interfere(true,'DESCONECTANDO…');
   app.animate([{transform:'none',filter:'none'},{transform:'scale(1,.006)',filter:'brightness(5)',offset:.7},{transform:'scale(0,.006)',filter:'brightness(8)'}],{duration:450,easing:'ease-in'}).onfinish=show;
 }
-function showApp(anim){const app=$('#app');app.hidden=false;$('#fab').hidden=false;if(anim){app.classList.remove('on');void app.offsetWidth;app.classList.add('on')}ss.set('saico-boot','1');curV='';route();startHum()}
+function showApp(anim){const app=$('#app');app.hidden=false;$('#fab').hidden=false;if(anim){app.classList.remove('on');void app.offsetWidth;app.classList.add('on')}ss.set('saico-boot','1');curV='';route();startHum();window.saicoAfterShow?.()}
 $('#boot').addEventListener('click',e=>{if(e.target.id==='skip'){e.stopPropagation();timers.forEach(clearTimeout);SFX.powerOn();$('#boot').hidden=true;showApp(true);return}if(ready||e.target.closest('#bs'))enter();else{timers.forEach(clearTimeout);$('#btext').textContent=BOOT.join('\n');ready=true;$('#bs').classList.add('ready')}});
 $('#boot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}});
 
