@@ -921,9 +921,11 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
  window.saicoAuthed=()=>!!user;
  window.saicoAsk=()=>{toast('INICIA SESIÓN PARA AGREGAR O EDITAR');showAcct()};
  window.saicoAfterShow=()=>{if(auth&&!user&&!ss.get('saico-skipacct'))setTimeout(()=>{if(!user&&!$('#acct').open)showAcct()},1200)};
- $('#gBtn').onclick=async()=>{msg('Abriendo Google…');const p=new firebase.auth.GoogleAuthProvider();
-   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-   try{if(standalone)await auth.signInWithRedirect(p);else await auth.signInWithPopup(p);msg('')}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){try{await auth.signInWithRedirect(p)}catch(e2){msg(em(e2))}}else msg(em(e))}};
+ $('#gBtn').onclick=async()=>{msg('Abriendo Google…');const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+   try{await auth.signInWithPopup(p);msg('');SFX.ok();toast('SESIÓN INICIADA')}
+   catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)){try{msg('Abriendo Google en esta misma página…');await auth.signInWithRedirect(p)}catch(e2){msg(em(e2)+' ('+e2.code+')')}}
+    else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')msg('Cerraste la ventana de Google antes de terminar.');
+    else msg(em(e)+(e.code?' ('+e.code+')':'')+' · Si sigue fallando, usa correo y contraseña.')}};
  $('#acctForm').addEventListener('submit',async e=>{e.preventDefault();if(user){$('#acct').close();return}msg('Entrando…');try{await auth.signInWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('SESIÓN INICIADA')}catch(er){msg(em(er))}});
  $('#aNew').onclick=async()=>{msg('Creando cuenta…');try{await auth.createUserWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('CUENTA CREADA')}catch(er){msg(em(er))}};
  $('#aReset').onclick=async()=>{const m=$('#aEmail').value.trim();if(!m){msg('Escribe tu correo primero.');return}try{await auth.sendPasswordResetEmail(m);msg('Te enviamos un correo para cambiar la clave.')}catch(er){msg(em(er))}};
