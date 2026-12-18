@@ -1128,7 +1128,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 if(standalone||ss.get('saico-boot')||location.hash==='#nueva'){$('#boot').hidden=true;showApp(true)}else startBoot();
 
 /* App instalable (funciona al publicarla en GitHub Pages) */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent')){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('saico-upd')){sessionStorage.setItem('saico-upd','1');location.reload()}})}}catch(e){}
 }
 </script>
 </body>
