@@ -1,0 +1,19 @@
+{
+  "name": "Saico · Organizador",
+  "short_name": "Saico",
+  "description": "Calendario, pendientes y finanzas de Saico",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0518",
+  "theme_color": "#0a0518",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nueva tarea", "short_name": "Tarea", "url": "./#nueva", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Calendario", "url": "./#calendario", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
