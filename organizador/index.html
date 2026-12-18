@@ -40,7 +40,9 @@ img.px{image-rendering:pixelated}
 #scene{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .stage{position:absolute;left:50%;top:50%;width:max(100vw,192vh);aspect-ratio:1920/1000;transform:translate(-50%,-50%);container-type:inline-size;animation:drift 22s ease-in-out infinite}
 @keyframes breath{50%{transform:translate(-50%,-50%) scale(1.012)}}
-@media (orientation:portrait){.stage{animation:pan 30s ease-in-out infinite}}
+@media (orientation:portrait){.stage{animation:none;transform:translate(calc(-50% + var(--pan,0px)),-50%);transition:transform .25s ease-out}.stage.dragging{transition:none}#boot{touch-action:pan-y}}
+.swipe-hint{position:absolute;left:50%;bottom:calc(9% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;font:400 18px var(--vt);color:#fff;background:rgba(10,5,24,.6);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 14px;pointer-events:none;display:none;white-space:nowrap;animation:blink 1.6s steps(1) 3}
+@media (orientation:portrait){.swipe-hint{display:block}}
 @keyframes pan{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-18%,-50%)}75%{transform:translate(-82%,-50%)}}
 .stage>img,.stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .stage>video{opacity:0;transition:opacity .8s}.stage.has-video>video{opacity:1}.stage.has-video .vfx{display:none}
@@ -166,6 +168,7 @@ img.px{image-rendering:pixelated}
  <div class="cam-hud"><b><i></i>REC</b> · CAM 00 · OFICINA</div>
  <button class="skip" id="skip">SALTAR ›</button>
  <div class="hint">turno nocturno · 12:00 AM</div>
+ <div class="swipe-hint" id="swipeHint">‹ desliza para mirar la oficina ›</div>
 </div>
 
 <!-- ================= CAPAS DE CÁMARA ================= -->
@@ -654,7 +657,7 @@ function bits(x,y,n=10,spread=60){if(RM)return;for(let i=0;i<n;i++){const s=docu
 const center=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 let tt;function toast(t){SFX.toast();$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2600)}
 function count(el,to,fmt){if(RM){el.textContent=fmt(to);return}const t0=performance.now(),d=900,ch='0123456789$#%';
-  const step=t=>{const p=Math.min(1,(t-t0)/d);el.textContent=p<1?fmt(Math.round(to*(1-(1-p)**3))).replace(/\d/g,c=>Math.random()<.25*(1-p)?ch[Math.random()*ch.length|0]:c):fmt(to);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/d));el.textContent=p<1?fmt(Math.round(to*(1-(1-p)**3))).replace(/\d/g,c=>Math.random()<.25*(1-p)?ch[Math.random()*ch.length|0]:c):fmt(to);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 /* ---------- SONIDO: sintetizador retro (CRT, cámara, 8 bits) ---------- */
 let actx,master,hum,MUTE=false;try{MUTE=localStorage.getItem('saico-mute')==='1'}catch(e){}
 function ac(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.9;master.connect(actx.destination)}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
@@ -987,8 +990,20 @@ $('#replay').onclick=()=>exitToPC();
  stage.querySelectorAll('.hot').forEach(h=>{
   h.addEventListener('pointerenter',()=>{const t=performance.now();if(t-lastFx>120){lastFx=t;FX[h.dataset.hot]?.(h)}});
   h.addEventListener('pointerleave',()=>off(h));
-  h.addEventListener('click',e=>{e.stopPropagation();h.classList.add('go');FX[h.dataset.hot]?.(h);const[x,y]=center(h);bits(x,y,10,60);clearTimeout(h._t);h._t=setTimeout(()=>{h.classList.remove('go');off(h)},1400)});
+  h.addEventListener('click',e=>{e.stopPropagation();if(window.saicoDragged)return;h.classList.add('go');FX[h.dataset.hot]?.(h);const[x,y]=center(h);bits(x,y,10,60);clearTimeout(h._t);h._t=setTimeout(()=>{h.classList.remove('go');off(h)},1400)});
  });
+}
+
+/* celular: el escritorio queda quieto y centrado; se desliza con el dedo */
+{const boot=$('#boot'),stage=$('#stage');let x0=null,pan=0,start=0,moved=false;
+ const portrait=()=>matchMedia('(orientation:portrait)').matches;
+ const maxPan=()=>Math.max(0,(stage.getBoundingClientRect().width-innerWidth)/2);
+ const setPan=v=>{pan=Math.max(-maxPan(),Math.min(maxPan(),v));stage.style.setProperty('--pan',pan+'px')};
+ boot.addEventListener('pointerdown',e=>{if(!portrait()||booting)return;x0=e.clientX;start=pan;moved=false;stage.classList.add('dragging')});
+ addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;if(Math.abs(dx)>8){moved=true;$('#swipeHint').style.display='none'}if(moved)setPan(start+dx)},{passive:true});
+ addEventListener('pointerup',()=>{if(x0===null)return;x0=null;stage.classList.remove('dragging');if(moved){window.saicoDragged=true;setTimeout(()=>window.saicoDragged=false,60)}});
+ addEventListener('pointercancel',()=>{x0=null;stage.classList.remove('dragging')});
+ addEventListener('resize',()=>setPan(pan));
 }
 /* ---------- INTRO: PC retro + zoom a la pantalla ---------- */
 const BOOT=['SAICO SECURITY SYSTEM  v1.986','(c) LOBO INDUSTRIES · BUCARAMANGA','','MEMORIA ............ 640K OK','CAM 01 INICIO ...... OK','CAM 02 AGENDA ...... OK','CAM 03 DINERO ...... OK','CAM 04 POR HACER ... OK','','TURNO NOCTURNO: NICOLÁS'];
@@ -1031,7 +1046,7 @@ function exitToPC(){
   app.animate([{transform:'none',filter:'none'},{transform:'scale(1,.006)',filter:'brightness(5)',offset:.7},{transform:'scale(0,.006)',filter:'brightness(8)'}],{duration:450,easing:'ease-in'}).onfinish=show;
 }
 function showApp(anim){const app=$('#app');app.hidden=false;$('#fab').hidden=false;if(anim){app.classList.remove('on');void app.offsetWidth;app.classList.add('on')}ss.set('saico-boot','1');curV='';route();startHum();window.saicoAfterShow?.()}
-$('#boot').addEventListener('click',e=>{if(e.target.id==='skip'){e.stopPropagation();timers.forEach(clearTimeout);SFX.powerOn();$('#boot').hidden=true;showApp(true);return}if(ready||e.target.closest('#bs'))enter();else{timers.forEach(clearTimeout);$('#btext').textContent=BOOT.join('\n');ready=true;$('#bs').classList.add('ready')}});
+$('#boot').addEventListener('click',e=>{if(window.saicoDragged)return;if(e.target.id==='skip'){e.stopPropagation();timers.forEach(clearTimeout);SFX.powerOn();$('#boot').hidden=true;showApp(true);return}if(ready||e.target.closest('#bs'))enter();else{timers.forEach(clearTimeout);$('#btext').textContent=BOOT.join('\n');ready=true;$('#bs').classList.add('ready')}});
 $('#boot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}});
 
 /* Instalada como app o ya vista en esta sesión: entra directo. #nueva abre la captura rápida. */
