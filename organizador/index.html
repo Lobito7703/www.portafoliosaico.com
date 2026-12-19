@@ -716,10 +716,13 @@ if(!S.notes&&!PUBLIC)S.notes=[
   {id:uid(),text:'Ideas para el reel de Akita:\n- transición con el lobo\n- audio retro',color:'or',pin:true,ts:Date.now()-864e5},
   {id:uid(),text:'Preguntarle a César por el periódico impreso de Norgtech',color:'mo',pin:false,ts:Date.now()-36e5},
   {id:uid(),text:'Contraseña del wifi del estudio está en el cajón, no aquí 😉'.replace(' 😉',''),color:'blu',pin:false,ts:Date.now()-72e5}];
-if(!S.notes)S.notes=[];
+function norm(o){if(!o||typeof o!=='object'||Array.isArray(o))o={};['events','todos','incomes','incomeFixed','expenses','fixed','debts','notes'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  o.events=o.events.filter(x=>x&&x.date);o.incomes=o.incomes.filter(x=>x&&x.date);o.expenses=o.expenses.filter(x=>x&&x.date);o.fixed.forEach(f=>{if(!f.paid||typeof f.paid!=='object')f.paid={}});o.incomeFixed.forEach(f=>{if(!f.st||typeof f.st!=='object')f.st={}});
+  o.notes.forEach(n=>{if(typeof n.text!=='string')n.text=String(n.text||'')});if(!o.notif||typeof o.notif!=='object')o.notif={agenda:true,tareas:true,pagos:true,ingresos:true,resumen:true};if(typeof o.name!=='string')o.name='';return o}
+S=norm(S);
 const saveLocal=()=>{if(!curKey)return;try{localStorage.setItem(curKey,JSON.stringify(S))}catch(e){}};
-window.saicoSwitch=(uid,name)=>{curKey=uid?KEY+':'+uid:null;let c=null;if(uid){try{c=JSON.parse(localStorage.getItem(curKey))}catch(e){}}S=c||blank();if(!S.notes)S.notes=[];if(!S.incomeFixed)S.incomeFixed=[];if(uid&&!S.name&&name)S.name=name;render();setBootName();return !!c};
-window.saicoLoad=j=>{S=j;if(!S.notes)S.notes=[];if(!S.incomeFixed)S.incomeFixed=[];saveLocal();render();setBootName()};
+window.saicoSwitch=(uid,name)=>{curKey=uid?KEY+':'+uid:null;let c=null;if(uid){try{c=JSON.parse(localStorage.getItem(curKey))}catch(e){}}S=norm(c||blank());if(uid&&!S.name&&name)S.name=name;try{render();setBootName()}catch(e){console.error(e)}return !!c};
+window.saicoLoad=j=>{S=norm(j);saveLocal();try{render();setBootName()}catch(e){console.error(e)}};
 window.saicoGet=()=>S;
 const save=()=>{S._ts=Date.now();saveLocal();window.saicoPush?.()};
 
@@ -973,7 +976,8 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
   firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();
   try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
   auth.getRedirectResult().catch(e=>msg(em(e)));
-  auth.onAuthStateChanged(async u=>{
+  auth.onAuthStateChanged(u=>{setTimeout(()=>onUser(u).catch(e=>{console.error(e);state('off','SIN CONEXIÓN')}),0)});
+  async function onUser(u){
    const prev=user&&user.uid;user=u;if(unsub){unsub();unsub=null}clearTimeout(pushT);ref=null;
    $('#outBtn').hidden=!u;document.body.classList.toggle('locked',!u);$$('[data-edit]').forEach(e=>e.contentEditable=u?'true':'false');
    const first=u&&((u.displayName||'').split(' ')[0]||(u.email||'').split('@')[0].replace(/[._\d]+/g,' ').trim().split(' ')[0]||'');
@@ -998,7 +1002,7 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
      if(f&&(f.isContentEditable||/INPUT|TEXTAREA/.test(f.tagName)))try{f.focus()}catch(e){}toast('ACTUALIZADO DESDE OTRO DISPOSITIVO')}
    },()=>state('off','SIN CONEXIÓN'));
    if($('#acct').open)showAcct();
-  });
+  }
  }catch(e){state('off','SIN CONEXIÓN')}})();
  async function fullSignOut(){const id=user&&user.uid;try{const sb=await curSub();if(sb){if(ref)await ref.set({subs:{[subId(sb)]:firebase.firestore.FieldValue.delete()}},{merge:true});await sb.unsubscribe()}}catch(e){}await auth.signOut();try{if(id)localStorage.removeItem(KEY+':'+id)}catch(e){}try{await db.terminate();await db.clearPersistence()}catch(e){}ss.set('saico-boot','1');location.reload()}
  function push(now){if(!user||!ref)return;const r=ref,id=user.uid;clearTimeout(pushT);pushT=setTimeout(()=>{if(!user||user.uid!==id)return;const cur=window.saicoGet();r.set({json:JSON.stringify(cur),ts:cur._ts||Date.now(),dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]},{merge:true}).catch(()=>state('off','SIN CONEXIÓN'))},now?0:700)}
@@ -1050,6 +1054,7 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
    catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)){try{msg('Abriendo Google en esta misma página…');await auth.signInWithRedirect(p)}catch(e2){msg(em(e2)+' ('+e2.code+')')}}
     else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')msg('Cerraste la ventana de Google antes de terminar.');
     else msg(em(e)+(e.code?' ('+e.code+')':'')+' · Si sigue fallando, usa correo y contraseña.')}};
+ window.addEventListener('unhandledrejection',e=>console.error('saico',e.reason));
  $('#acctForm').addEventListener('submit',async e=>{e.preventDefault();if(user){$('#acct').close();return}msg('Entrando…');try{await auth.signInWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('SESIÓN INICIADA')}catch(er){msg(em(er))}});
  $('#aNew').onclick=async()=>{msg('Creando cuenta…');try{await auth.createUserWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('CUENTA CREADA')}catch(er){msg(em(er))}};
  $('#aReset').onclick=async()=>{const m=$('#aEmail').value.trim();if(!m){msg('Escribe tu correo primero.');return}try{await auth.sendPasswordResetEmail(m);msg('Te enviamos un correo para cambiar la clave.')}catch(er){msg(em(er))}};
