@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  id-token: write
 concurrency:
   group: saico-avisos
   cancel-in-progress: false
@@ -25,6 +26,14 @@ jobs:
       - name: Instalar
         working-directory: .github/avisos
         run: npm install --no-audit --no-fund --omit=dev
+      - name: Conectar con Google (sin llaves)
+        id: gauth
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: organizador-saico
+          workload_identity_provider: projects/133003146752/locations/global/workloadIdentityPools/github/providers/github
+          service_account: saico-avisos@organizador-saico.iam.gserviceaccount.com
       - name: Revisar pendientes y enviar avisos
         working-directory: .github/avisos
         env:
