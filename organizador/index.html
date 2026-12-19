@@ -97,8 +97,9 @@ img.px{image-rendering:pixelated}
 .hot:hover,.hot.go{z-index:2;animation:halo 1.4s ease-in-out infinite}
 @keyframes halo{0%,100%{filter:brightness(1.25) saturate(1.15) drop-shadow(0 0 .5cqw var(--g)) drop-shadow(0 0 1.2cqw var(--g))}50%{filter:brightness(1.5) saturate(1.3) drop-shadow(0 0 .8cqw var(--g)) drop-shadow(0 0 2.2cqw var(--g))}}
 .fx-glitch,.fx-hop,.fx-squish,.fx-paper{--g:rgba(190,110,255,.9)}
+.fx-armor{--g:rgba(255,190,90,.9)}.fx-helm,.fx-cat{--g:rgba(255,70,70,.85)}.fx-belt{--g:rgba(255,255,255,.6)}.fx-shirt{--g:rgba(255,210,60,.85)}
 .fx-shake,.fx-static,.fx-wave{--g:rgba(80,220,255,.85)}
-.fx-ring{--g:rgba(200,120,255,1)}.fx-moon{--g:rgba(160,195,255,.95)}.fx-wand{--g:rgba(255,240,160,.95)}
+.fx-ring{--g:rgba(80,255,140,1)}.fx-moon{--g:rgba(160,195,255,.95)}.fx-wand{--g:rgba(255,240,160,.95)}
 .fx-lamp,.fx-leds,.fx-steam{--g:rgba(255,170,80,.95)}
 /* cámara de vigilancia que se mueve sola */
 @keyframes drift{0%,100%{transform:translate(-50%,-50%) scale(1.04)}25%{transform:translate(-51.2%,-49.4%) scale(1.06)}50%{transform:translate(-50.4%,-50.8%) scale(1.05)}75%{transform:translate(-48.9%,-49.8%) scale(1.07)}}
@@ -107,11 +108,11 @@ img.px{image-rendering:pixelated}
 .fanblur{opacity:1!important}
 
 /* pantalla real del monitor */
-#bs{position:absolute;left:39.97%;top:38.13%;width:18.33%;height:27.60%;clip-path:polygon(100% 0,28.6% 0.0%,24.4% 3.1%,20.6% 4.8%,16.9% 6.3%,14.0% 7.5%,11.2% 8.7%,9.1% 10.6%,7.2% 13.8%,5.3% 17.4%,3.4% 21.0%,1.5% 24.2%,0.0% 26.1%,0 100%,100% 100%);border-radius:0 3% 4% 4%;overflow:hidden;background:radial-gradient(#170a33,#050209 80%);box-shadow:inset 0 0 3cqw rgba(0,0,0,.95),0 0 3cqw rgba(168,85,247,.28);color:#ffb57a;font:400 .9cqw/1.16 var(--vt);padding:1.75cqw 1.1cqw .8cqw 1.4cqw;pointer-events:auto}
+#bs{position:absolute;left:39.32%;top:35.5%;width:17.97%;height:27%;clip-path:polygon(100% 0,17% 0,13% 6%,9.5% 14%,6.5% 22%,4% 30%,1.5% 38%,0 43%,0 100%,100% 100%);border-radius:0 3% 4% 4%;overflow:hidden;background:radial-gradient(#170a33,#050209 80%);box-shadow:inset 0 0 3cqw rgba(0,0,0,.95),0 0 3cqw rgba(168,85,247,.28);color:#ffb57a;font:400 .78cqw/1.12 var(--vt);padding:1.5cqw 1cqw .8cqw 2.7cqw;pointer-events:auto}
 #bs::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px),radial-gradient(transparent 50%,rgba(0,0,0,.6));pointer-events:none}
 #bs pre{margin:0;font:inherit;white-space:pre-wrap;text-shadow:0 0 6px rgba(255,122,26,.75)}
 #bs .bw{position:absolute;right:5%;bottom:7%;width:22%;animation:float 2.6s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(168,85,247,.8))}
-#bs .press{position:absolute;left:5%;bottom:7%;color:#fff;animation:blink 1s steps(1) infinite;opacity:0}
+#bs .press{position:absolute;left:15%;bottom:6%;color:#fff;animation:blink 1s steps(1) infinite;opacity:0}
 #bs.ready .press{opacity:1}
 .bscan{position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(120% 95% at 50% 50%,transparent 55%,rgba(0,0,0,.8))}
 #boot~.fx,#boot~#grain{z-index:101}
@@ -126,42 +127,30 @@ img.px{image-rendering:pixelated}
   <img src="img/oficina.webp" alt="" decoding="async">
   <video id="vbg" muted loop autoplay playsinline preload="auto" poster="img/oficina.webp"></video>
   <div class="roomflick"></div>
-  <button type="button" class="hot fx-glitch" data-hot="póster del lobo" aria-label="póster del lobo" style="left:61.93%;top:10.93%;width:19.57%;height:44.12%;background-size:510.948% 226.666%;background-position:77.004% 19.562%"></button>
-  <button type="button" class="hot fx-hop idle-sway" data-hot="lobo lego" aria-label="lobo lego" style="left:60.56%;top:55.67%;width:9.44%;height:33.08%;background-size:1059.205% 302.289%;background-position:66.878% 83.190%"></button>
-  <button type="button" class="hot fx-squish idle-breathe" data-hot="lobo peluche" aria-label="lobo peluche" style="left:82.17%;top:65.42%;width:9.11%;height:22.71%;background-size:1097.755% 440.369%;background-position:90.407% 84.644%"></button>
-  <button type="button" class="hot fx-shake" data-hot="robot" aria-label="robot" style="left:69.69%;top:38.17%;width:6.07%;height:22.70%;background-size:1647.419% 440.453%;background-position:74.193% 49.380%"></button>
-  <button type="button" class="hot fx-tilt" data-hot="casco" aria-label="casco" style="left:75.43%;top:44.02%;width:8.78%;height:17.52%;background-size:1139.474% 570.898%;background-position:82.687% 53.366%"></button>
-  <button type="button" class="hot fx-wave" data-hot="acuario" aria-label="acuario" style="left:21.22%;top:59.18%;width:15.19%;height:23.37%;background-size:658.412% 427.953%;background-position:25.018% 77.219%"></button>
-  <button type="button" class="hot fx-fan" data-hot="ventilador" aria-label="ventilador" style="left:50.11%;top:5.72%;width:10.79%;height:29.19%;background-size:926.400% 342.561%;background-position:56.177% 8.083%"></button>
-  <button type="button" class="hot fx-air" data-hot="aire" aria-label="aire" style="left:28.17%;top:8.28%;width:16.71%;height:14.94%;background-size:598.408% 669.474%;background-position:33.816% 9.738%"></button>
-  <button type="button" class="hot fx-moon" data-hot="ventana" aria-label="ventana" style="left:12.62%;top:5.67%;width:8.44%;height:27.25%;background-size:1185.294% 366.993%;background-position:13.787% 7.795%"></button>
-  <button type="button" class="hot fx-ring" data-hot="anillo" aria-label="anillo" style="left:51.43%;top:89.38%;width:4.72%;height:8.11%;background-size:2116.959% 1233.297%;background-position:53.983% 97.261%"></button>
-  <button type="button" class="hot fx-roll" data-hot="esferas" aria-label="esferas" style="left:36.92%;top:85.46%;width:7.76%;height:9.09%;background-size:1288.198% 1099.702%;background-position:40.025% 94.013%"></button>
-  <button type="button" class="hot fx-wand" data-hot="varita" aria-label="varita" style="left:53.46%;top:85.49%;width:17.56%;height:12.35%;background-size:569.455% 809.855%;background-position:64.844% 97.530%"></button>
-  <button type="button" class="hot fx-lift" data-hot="planos" aria-label="planos" style="left:68.32%;top:82.27%;width:23.97%;height:17.54%;background-size:417.136% 570.198%;background-position:89.863% 99.764%"></button>
-  <button type="button" class="hot fx-steam" data-hot="café" aria-label="café" style="left:89.26%;top:72.56%;width:8.77%;height:23.36%;background-size:1139.765% 428.119%;background-position:97.849% 94.680%"></button>
-  <button type="button" class="hot fx-leds" data-hot="mapa de cámaras" aria-label="mapa de cámaras" style="left:67.65%;top:69.29%;width:14.52%;height:15.58%;background-size:688.705% 641.673%;background-position:79.146% 82.086%"></button>
-  <button type="button" class="hot fx-lift" data-hot="tableta" aria-label="tableta" style="left:9.22%;top:82.18%;width:26.33%;height:18.84%;background-size:379.781% 530.740%;background-position:12.515% 101.264%"></button>
-  <button type="button" class="hot fx-paper idle-paper" data-hot="dibujo" aria-label="dibujo" style="left:83.20%;top:23.92%;width:6.74%;height:22.05%;background-size:1483.374% 453.420%;background-position:89.219% 30.694%"></button>
-  <button type="button" class="hot fx-paper idle-paper2" data-hot="dibujo 2" aria-label="dibujo 2" style="left:89.28%;top:40.15%;width:8.09%;height:24.01%;background-size:1235.700% 416.540%;background-position:97.138% 52.830%"></button>
-  <button type="button" class="hot fx-paper idle-paper" data-hot="dibujo 3" aria-label="dibujo 3" style="left:0.13%;top:8.89%;width:8.44%;height:22.71%;background-size:1185.049% 440.388%;background-position:0.141% 11.506%"></button>
-  <button type="button" class="hot fx-static" data-hot="monitores" aria-label="monitores" style="left:-0.22%;top:32.24%;width:18.89%;height:38.94%;background-size:529.310% 256.832%;background-position:-0.265% 52.795%"></button>
-  <button type="button" class="hot fx-lamp" data-hot="lámpara" aria-label="lámpara" style="left:31.19%;top:36.17%;width:5.40%;height:12.98%;background-size:1850.895% 770.359%;background-position:32.975% 41.570%"></button>
-  <button type="button" class="hot fx-lamp" data-hot="lámpara 2" aria-label="lámpara 2" style="left:61.59%;top:40.11%;width:6.07%;height:15.57%;background-size:1646.677% 642.165%;background-position:65.568% 47.506%"></button>
-  <div class="fanblur vfx" style="left:50.82%;top:6.69%;width:9.45%;height:18.17%"></div>
-  <canvas class="st vfx" width="64" height="48" style="left:5.36%;top:33.87%;width:6.74%;height:13.62%"></canvas><canvas class="st vfx" width="64" height="48" style="left:25.05%;top:36.82%;width:5.30%;height:8.44%"></canvas><canvas class="st vfx" width="64" height="48" style="left:10.92%;top:54.76%;width:7.26%;height:14.60%"></canvas><canvas class="st vfx" width="64" height="48" style="left:31.19%;top:49.79%;width:5.23%;height:7.60%"></canvas>
-  <div class="air vfx" style="left:29.51%;top:19.96%;width:11.48%;height:5.85%"><i></i><i style="animation-delay:1s"></i><i style="animation-delay:2s"></i></div>
-  <i class="glow lampf" style="left:33.90%;top:41.37%;--s:7;--c:rgba(255,190,110,.55)"></i>
-  <i class="glow lampf" style="left:65.40%;top:46.27%;--s:7;--c:rgba(255,190,110,.5);animation-delay:-2.3s"></i>
-  <div class="tank vfx" style="left:21.90%;top:65.34%;width:13.84%;height:15.06%"><i style="left:14%"></i><i style="left:22%;animation-delay:1.1s"></i><i style="left:62%;animation-delay:.5s"></i><i style="left:80%;animation-delay:2.2s"></i><i style="left:45%;animation-delay:1.7s"></i></div>
-  <i class="led vfx" style="left:73.93%;top:72.16%;--s:0;--c:#ff5a3a;animation-delay:-0.00s;animation-duration:1.20s"></i><i class="led vfx" style="left:78.67%;top:73.33%;--s:0;--c:#ff3a3a;animation-delay:-0.37s;animation-duration:1.65s"></i><i class="led vfx" style="left:80.01%;top:75.28%;--s:0;--c:#ff7a1a;animation-delay:-0.74s;animation-duration:2.10s"></i><i class="led vfx" style="left:70.39%;top:75.07%;--s:0;--c:#ffb03a;animation-delay:-1.11s;animation-duration:2.55s"></i><i class="led vfx" style="left:79.34%;top:76.90%;--s:0;--c:#ff3a3a;animation-delay:-1.48s;animation-duration:1.20s"></i><i class="led vfx" style="left:73.76%;top:77.54%;--s:0;--c:#ff5a3a;animation-delay:-1.85s;animation-duration:1.65s"></i><i class="led vfx" style="left:75.11%;top:77.54%;--s:0;--c:#ffb03a;animation-delay:-0.22s;animation-duration:2.10s"></i><i class="led vfx" style="left:73.76%;top:78.51%;--s:0;--c:#ff3a3a;animation-delay:-0.59s;animation-duration:2.55s"></i><i class="led vfx" style="left:75.11%;top:78.51%;--s:0;--c:#ff7a1a;animation-delay:-0.96s;animation-duration:1.20s"></i><i class="led vfx" style="left:72.24%;top:77.99%;--s:0;--c:#ffd23a;animation-delay:-1.33s;animation-duration:1.65s"></i><i class="led vfx" style="left:76.63%;top:78.84%;--s:0;--c:#9cff5a;animation-delay:-1.70s;animation-duration:2.10s"></i><i class="led vfx" style="left:70.72%;top:77.08%;--s:0;--c:#ffd23a;animation-delay:-0.07s;animation-duration:2.55s"></i>
-  <i class="glow" style="left:72.42%;top:42.71%;--s:3.2;--c:rgba(56,208,255,.85)"></i>
-  <i class="glow" style="left:53.66%;top:93.40%;--s:6;--c:rgba(190,110,255,.9);animation-duration:2.2s"></i>
-  <i class="glow" style="left:38.60%;top:91.43%;--s:1.4;--c:rgba(255,120,140,.9);animation-duration:1.7s"></i>
-  <i class="glow" style="left:41.13%;top:88.19%;--s:1.4;--c:rgba(140,200,255,.9);animation-duration:2.1s;animation-delay:-.6s"></i>
-  <i class="glow" style="left:42.82%;top:90.14%;--s:1.4;--c:rgba(200,150,255,.9);animation-duration:1.9s;animation-delay:-1.2s"></i>
-  <div class="steam vfx" style="left:91.87%;top:64.78%"><i></i><i style="animation-delay:1.3s;left:20%"></i><i style="animation-delay:2.6s;left:55%"></i></div>
-  <div style="left:53.83%;top:88.73%;--s:0"><i class="spk" style="--dx:-1.5cqw;--dy:-1.6cqw"></i><i class="spk" style="--dx:-2.2cqw;--dy:.4cqw;animation-delay:.8s"></i><i class="spk" style="--dx:-.6cqw;--dy:-2.4cqw;animation-delay:1.6s"></i></div>
+  <button type="button" class="hot fx-static" data-hot="monitores" aria-label="monitores" style="left:0%;top:28%;width:18.8%;height:62.7%;background-size:531.915% 159.490%;background-position:0.000% 75.067%"></button>
+  <button type="button" class="hot fx-moon" data-hot="ventana" aria-label="ventana" style="left:12.5%;top:4%;width:7.3%;height:25.3%;background-size:1369.863% 395.257%;background-position:13.484% 5.355%"></button>
+  <button type="button" class="hot fx-paper" data-hot="dibujo" aria-label="dibujo" style="left:0.3%;top:6%;width:6.8%;height:22.7%;background-size:1470.588% 440.529%;background-position:0.322% 7.762%"></button>
+  <button type="button" class="hot fx-armor" data-hot="armadura" aria-label="armadura" style="left:18.2%;top:22%;width:16%;height:37%;background-size:625.000% 270.270%;background-position:21.667% 34.921%"></button>
+  <button type="button" class="hot fx-wave" data-hot="acuario" aria-label="acuario" style="left:20.8%;top:59.3%;width:14.7%;height:20%;background-size:680.272% 500.000%;background-position:24.385% 74.125%"></button>
+  <button type="button" class="hot fx-helm" data-hot="casco" aria-label="casco" style="left:25.3%;top:45.3%;width:5.9%;height:14%;background-size:1694.915% 714.286%;background-position:26.886% 52.674%"></button>
+  <button type="button" class="hot fx-air" data-hot="aire" aria-label="aire" style="left:27.4%;top:6.4%;width:16.2%;height:12.9%;background-size:617.284% 775.194%;background-position:32.697% 7.348%"></button>
+  <button type="button" class="hot fx-fan" data-hot="ventilador" aria-label="ventilador" style="left:52.1%;top:5.3%;width:5.9%;height:26%;background-size:1694.915% 384.615%;background-position:55.367% 7.162%"></button>
+  <button type="button" class="hot fx-glitch" data-hot="póster" aria-label="póster" style="left:62.7%;top:10.4%;width:14%;height:37.6%;background-size:714.286% 265.957%;background-position:72.907% 16.667%"></button>
+  <button type="button" class="hot fx-lamp" data-hot="lámpara" aria-label="lámpara" style="left:60.8%;top:38.7%;width:5.2%;height:7.3%;background-size:1923.077% 1369.863%;background-position:64.135% 41.748%"></button>
+  <button type="button" class="hot fx-cat" data-hot="máscara" aria-label="máscara" style="left:75%;top:44%;width:8%;height:13%;background-size:1250.000% 769.231%;background-position:81.522% 50.575%"></button>
+  <button type="button" class="hot fx-belt" data-hot="cinturón" aria-label="cinturón" style="left:66.7%;top:54.7%;width:8.7%;height:8%;background-size:1149.425% 1250.000%;background-position:73.056% 59.457%"></button>
+  <button type="button" class="hot fx-shirt" data-hot="camiseta" aria-label="camiseta" style="left:84.4%;top:13.3%;width:13.5%;height:46.7%;background-size:740.741% 214.133%;background-position:97.572% 24.953%"></button>
+  <button type="button" class="hot fx-hop" data-hot="lobo lego" aria-label="lobo lego" style="left:60.4%;top:52.7%;width:7.3%;height:24.7%;background-size:1369.863% 404.858%;background-position:65.156% 69.987%"></button>
+  <button type="button" class="hot fx-leds" data-hot="mapa de cámaras" aria-label="mapa de cámaras" style="left:66.8%;top:67.3%;width:13.8%;height:12.7%;background-size:724.638% 787.402%;background-position:77.494% 77.090%"></button>
+  <button type="button" class="hot fx-squish" data-hot="lobo peluche" aria-label="lobo peluche" style="left:80.9%;top:64.7%;width:7.3%;height:18.3%;background-size:1369.863% 546.448%;background-position:87.271% 79.192%"></button>
+  <button type="button" class="hot fx-steam" data-hot="café" aria-label="café" style="left:88.75%;top:72%;width:6.5%;height:16.7%;background-size:1538.462% 598.802%;background-position:94.920% 86.435%"></button>
+  <button type="button" class="hot fx-lift" data-hot="planos" aria-label="planos" style="left:67.7%;top:78%;width:22.2%;height:17%;background-size:450.450% 588.235%;background-position:87.018% 93.976%"></button>
+  <button type="button" class="hot fx-lift" data-hot="tableta" aria-label="tableta" style="left:13.9%;top:80%;width:19.1%;height:14.7%;background-size:523.560% 680.272%;background-position:17.182% 93.787%"></button>
+  <button type="button" class="hot fx-roll" data-hot="esferas" aria-label="esferas" style="left:32.1%;top:78.9%;width:11.1%;height:12.4%;background-size:900.901% 806.452%;background-position:36.108% 90.068%"></button>
+  <button type="button" class="hot fx-wand" data-hot="varita" aria-label="varita" style="left:51.9%;top:84.7%;width:17.8%;height:9.3%;background-size:561.798% 1075.269%;background-position:63.139% 93.385%"></button>
+  <button type="button" class="hot fx-ring" data-hot="anillo" aria-label="anillo" style="left:51%;top:87.3%;width:3.5%;height:5%;background-size:2857.143% 2000.000%;background-position:52.850% 91.895%"></button>
+  <div class="fanblur vfx" style="left:52.6%;top:8%;width:5%;height:10%"></div>
+  <div class="tank" style="left:21.6%;top:62%;width:13%;height:15%"></div>
   <div id="bs"><pre id="btext"></pre><img class="px bw" src="img/px-cabeza.png" alt=""><div class="press">&gt; TOCA PARA ENTRAR_</div></div>
  </div></div>
  <div class="bscan"></div>
@@ -1127,12 +1116,15 @@ $('#replay').onclick=()=>exitToPC();
   'ventilador':()=>{fan.classList.add('fast');hiss(.5,.05,900,.4)},
   'aire':()=>hiss(.6,.04,3000,.3,'highpass'),
   'ventana':()=>tone(1760,.4,.015,'sine',2640),
-  'póster del lobo':()=>{SFX.interf(false);staticBurst(120)},
+  'póster':()=>{SFX.interf(false);staticBurst(120)},
+  'armadura':()=>{tone(110,.6,.04,'sawtooth',220);tone(880,.4,.02,'sine',1320,.25)},
+  'máscara':()=>{tone(180,.25,.04,'sawtooth',90);hiss(.25,.03,800,.4)},
+  'camiseta':()=>{tone(523,.1,.025,'triangle');tone(659,.1,.025,'triangle',null,.1);tone(784,.2,.025,'triangle',null,.2)},
   'lobo lego':()=>SFX.coin(),
   'lobo peluche':()=>SFX.howl(),
-  'robot':()=>{tone(220,.08,.03,'square');tone(330,.08,.03,'square',null,.09);tone(440,.12,.03,'square',null,.18)},
-  'casco':()=>tone(500,.5,.02,'sine',140),
-  'acuario':h=>{hiss(.4,.03,600,2);for(let i=0;i<8;i++){const b=document.createElement('i');b.style.left=(10+Math.random()*80)+'%';b.style.animationDuration=(1+Math.random())+'s';$('.tank').appendChild(b);setTimeout(()=>b.remove(),2200)}},
+  'cinturón':()=>{tone(220,.08,.03,'square');tone(330,.08,.03,'square',null,.09);tone(440,.12,.03,'square',null,.18)},
+  'casco':()=>{tone(90,.7,.05,'sawtooth',60);hiss(.6,.02,300,1,'lowpass')},
+  'acuario':h=>{hiss(.4,.03,600,2);for(let i=0;i<8;i++){const b=document.createElement('i');b.style.left=(10+Math.random()*80)+'%';b.style.animationDuration=(1+Math.random())+'s';$('.tank')?.appendChild(b);setTimeout(()=>b.remove(),2200)}},
   'anillo':()=>{tone(1047,.3,.025,'sine');tone(1568,.4,.02,'sine',null,.12)},
   'esferas':()=>{tone(2093,.05,.02,'triangle');tone(2637,.05,.02,'triangle',null,.07);tone(3136,.05,.02,'triangle',null,.14)},
   'varita':h=>{tone(1200,.3,.02,'sine',2400);const r=h.getBoundingClientRect();for(let i=0;i<14;i++)setTimeout(()=>bits(r.left+r.width*.08,r.top+r.height*.3,3,70),i*40)},
@@ -1141,8 +1133,8 @@ $('#replay').onclick=()=>exitToPC();
   'mapa de cámaras':()=>{for(let i=0;i<6;i++)tone(600+i*120,.04,.015,'square',null,i*.05)},
   'tableta':()=>tone(880,.05,.02,'triangle'),
   'monitores':()=>{hiss(.35,.06,2500,.5);$$('.st').forEach(c=>c.style.opacity='1')},
-  'lámpara':()=>hiss(.15,.04,200,1,'lowpass'),'lámpara 2':()=>hiss(.15,.04,200,1,'lowpass'),
-  'dibujo':()=>hiss(.12,.03,5000,1),'dibujo 2':()=>hiss(.12,.03,5000,1),'dibujo 3':()=>hiss(.12,.03,5000,1)
+  'lámpara':()=>hiss(.15,.04,200,1,'lowpass'),
+  'dibujo':()=>hiss(.12,.03,5000,1)
  };
  const off=h=>{const n=h.dataset.hot;if(n==='ventilador')fan.classList.remove('fast');if(n==='monitores')$$('.st').forEach(c=>c.style.opacity='')};
  let lastFx=0;
