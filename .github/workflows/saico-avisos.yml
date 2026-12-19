@@ -1,0 +1,40 @@
+name: Avisos Organizador Saico
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: saico-avisos
+  cancel-in-progress: false
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: .github/avisos/package.json
+      - name: Instalar
+        working-directory: .github/avisos
+        run: npm install --no-audit --no-fund --omit=dev
+      - name: Revisar pendientes y enviar avisos
+        working-directory: .github/avisos
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: node avisos.mjs
+      - name: Mantener activo (GitHub pausa tareas programadas tras 60 días sin cambios)
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 3888000 ]; then
+            date -u +%FT%TZ > .github/avisos/latido.txt
+            git config user.name "saico-avisos"; git config user.email "actions@users.noreply.github.com"
+            git add .github/avisos/latido.txt && git commit -m "Avisos: latido" && git push
+          fi

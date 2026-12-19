@@ -223,6 +223,13 @@ img.px{image-rendering:pixelated}
 .acct:not(.on):not(.busy){color:#fff;border-color:transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box}
 @media(max-width:480px){.acct-out span{display:none}}
 .locked .lockable{opacity:.55}
+.bell{position:relative}.bell i{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--mut);display:none}.bell.on i{display:block;background:var(--ok);box-shadow:0 0 8px var(--ok)}.bell.on{color:var(--ok)}
+.ntf .nrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.ntf .nrow b{display:block;font-size:14px}.ntf .nrow small{color:var(--mut);font:400 16px var(--vt)}
+.sw{position:relative;width:52px;height:30px;flex:none;appearance:none;-webkit-appearance:none;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid var(--line);transition:.2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:.2s var(--ease)}.sw:checked{background:linear-gradient(90deg,var(--or),var(--mo));border-color:transparent}.sw:checked::after{left:25px;background:#fff}
+.nst{border-radius:12px;padding:12px 14px;margin:6px 0 4px;font:400 18px/1.25 var(--vt);border:1px solid var(--line);background:rgba(0,0,0,.25)}.nst.ok{border-color:rgba(62,240,168,.5);color:var(--ok)}.nst.warn{border-color:rgba(255,140,60,.5);color:var(--or2)}
+.ntf .nacts{display:grid;gap:8px;margin-top:12px}.ntf .nacts .btn{width:100%;min-height:46px}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}.qrow>*{min-width:0}.qdue{position:relative;display:block}.qdue span{position:absolute;left:12px;top:-8px;font:400 14px var(--vt);color:var(--or2);background:#140a26;padding:0 4px;z-index:1}.qdue input{width:100%;color-scheme:dark}
+.due{display:inline-block;margin-top:3px;font:400 15px var(--vt);color:var(--or2)}.due.late{color:#ff8fa3}
 .snd{background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;display:grid;place-items:center;color:var(--or2);padding:0}.snd svg{width:22px;height:22px}.snd .x{display:none}.snd.off{color:var(--mut)}.snd.off .x{display:block}.snd.off .w{display:none}
 .clock{font:400 22px/1 var(--vt);color:var(--mut);margin-left:auto;white-space:nowrap}
 .cams{display:flex;gap:6px;flex-wrap:wrap}
@@ -236,7 +243,7 @@ img.px{image-rendering:pixelated}
 @media(max-width:480px){.clock .cd{display:none}}
 @media(max-width:760px){
  .hud{backdrop-filter:none;background:rgba(10,5,24,.96)}
- .hudin{padding:8px 14px;gap:10px}.clock{font-size:20px}.snd{width:40px;height:40px}.logo img{height:28px}.logo .lw{height:32px}
+ .hudin{padding:8px 12px;gap:7px}.clock{font-size:20px}.snd{width:36px;height:36px}.snd svg{width:19px;height:19px}.bell i{top:5px;right:6px}.logo img{height:28px}.logo .lw{height:32px}
  .cams{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 8px calc(8px + var(--sb));background:rgba(10,5,24,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
  .cam{align-items:center;padding:6px 2px;min-height:54px}.cam span{font-size:8.5px;text-align:center}.cam small{font-size:14px}
 }
@@ -248,6 +255,7 @@ img.px{image-rendering:pixelated}
     <button class="rec" id="rec" aria-label="Grabando"><i></i>REC</button>
     <button class="acct" id="acctBtn" aria-label="Cuenta y sincronización"><i id="syncDot"></i><span id="syncTxt">LOCAL</span></button>
     <button class="acct-out" id="outBtn" hidden aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H10"/></svg><span>SALIR</span></button>
+    <button class="snd bell" id="bell" aria-label="Notificaciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
     <button class="snd" id="snd" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <nav class="cams" id="nav">
       <a class="cam" href="#inicio"><small>CAM 01</small><span>INICIO</span></a>
@@ -472,7 +480,8 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
       <div class="tprog"><i id="tBar" style="width:0"></i></div>
       <form class="quick" id="qForm">
         <input id="qText" placeholder="¿Qué hay por hacer? Ej: Enviar cotización" aria-label="Nueva tarea" autocomplete="off">
-        <select id="qPrio" aria-label="Para cuándo"><option value="hoy">Hoy</option><option value="semana" selected>Esta semana</option><option value="luego">Algún día</option></select>
+        <div class="qrow"><select id="qPrio" aria-label="Para cuándo"><option value="hoy">Hoy</option><option value="semana" selected>Esta semana</option><option value="luego">Algún día</option></select>
+        <label class="qdue"><span>⏰ Vence</span><input type="date" id="qDue" aria-label="Fecha límite (opcional)"></label></div>
         <button class="btn">AGREGAR</button>
       </form>
     </div>
@@ -577,10 +586,24 @@ dialog input,dialog select{min-height:48px;border:1px solid var(--line);border-r
   <div class="seg" id="qaType"><button type="button" data-t="todo" class="on">TAREA</button><button type="button" data-t="event">PENDIENTE</button><button type="button" data-t="note">NOTA</button></div>
   <label>Qué hay que hacer<input id="qaText" required autocomplete="off" placeholder="Ej: Llamar a César"></label>
   <div id="qaTodo" class="chips"><button type="button" data-p="hoy" class="on">HOY</button><button type="button" data-p="semana">SEMANA</button><button type="button" data-p="luego">ALGÚN DÍA</button></div>
+  <label id="qaDueL">Fecha límite (opcional)<input type="date" id="qaDue"></label>
   <div id="qaEv" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Fecha<input type="date" id="qaDate"></label><label>Hora<input type="time" id="qaTime"></label></div>
   <div class="dact"><button type="button" class="btn g" data-close>CANCELAR</button><button class="btn">GUARDAR</button></div>
 </form></dialog>
 
+<dialog id="ntf" class="ntf"><form method="dialog" id="ntfForm"><img class="px dw" src="img/px-cabeza.png" alt="">
+  <h3 class="gtx">AVISOS AL CELULAR</h3>
+  <div class="nst" id="nSt">Revisando…</div>
+  <div class="nacts"><button type="button" class="btn" id="nOn">ACTIVAR EN ESTE DISPOSITIVO</button><button type="button" class="btn g" id="nTest">ENVIARME UNA PRUEBA</button></div>
+  <div style="margin-top:8px">
+   <label class="nrow"><span><b>Agenda</b><small>1 día antes y 30 min antes</small></span><input type="checkbox" class="sw" data-n="agenda"></label>
+   <label class="nrow"><span><b>Tareas con fecha límite</b><small>el día antes y el mismo día</small></span><input type="checkbox" class="sw" data-n="tareas"></label>
+   <label class="nrow"><span><b>Pagos, fijos y cuotas</b><small>el día antes y el mismo día, 9 a.m.</small></span><input type="checkbox" class="sw" data-n="pagos"></label>
+   <label class="nrow"><span><b>Ingresos fijos</b><small>el día que deben llegar, para marcar ✓ o ✗</small></span><input type="checkbox" class="sw" data-n="ingresos"></label>
+   <label class="nrow"><span><b>Resumen de la mañana</b><small>7 a.m. · lo que tienes hoy</small></span><input type="checkbox" class="sw" data-n="resumen"></label>
+  </div>
+  <div class="dact"><button class="btn g">LISTO</button></div>
+</form></dialog>
 <dialog id="dlg"><form id="dForm"><img class="px dw" src="img/px-cabeza.png" alt=""><h3 id="dlgT" class="gtx"></h3><div id="dlgF" style="display:grid;gap:12px"></div><div class="dact"><button type="button" class="btn g" data-close>CANCELAR</button><button class="btn">GUARDAR</button></div></form></dialog>
 <dialog id="acct" class="auth"><form id="acctForm"><img class="px dw" src="img/px-cabeza.png" alt="">
   <h3 class="gtx" id="acctT">IDENTIFÍCATE, GUARDIA</h3>
@@ -861,7 +884,7 @@ function renderTodo(){
   $('#tTitle').textContent=tot?`${dn} DE ${tot} HECHAS`:'POR HACER';
   $('#tBar').style.width=(tot?dn/tot*100:0)+'%';
   $('#todoCols').innerHTML=COLS.map(([k,l,c],ci)=>{const t=S.todos.filter(x=>x.prio===k).sort((a,b)=>a.done-b.done);
-    return `<div class="glass col an tilt" style="--i:${ci+1}"><h3><i style="background:${c};box-shadow:0 0 8px ${c}"></i>${l} <em>${pad(t.filter(x=>!x.done).length)}</em></h3>${t.map((x,i)=>`<div class="item ${x.done?'done':''}" style="--i:${i}"><button class="chk" data-tog-td="${x.id}" aria-label="Marcar hecho">${x.done?'✓':''}</button><div class="tx"><b>${esc(x.text)}</b></div><button class="del" data-del="todos:${x.id}" aria-label="Borrar">×</button></div>`).join('')||'<p class="empty" style="padding:8px 0">VACÍO</p>'}</div>`}).join('');
+    return `<div class="glass col an tilt" style="--i:${ci+1}"><h3><i style="background:${c};box-shadow:0 0 8px ${c}"></i>${l} <em>${pad(t.filter(x=>!x.done).length)}</em></h3>${t.map((x,i)=>`<div class="item ${x.done?'done':''}" style="--i:${i}"><button class="chk" data-tog-td="${x.id}" aria-label="Marcar hecho">${x.done?'✓':''}</button><div class="tx"><b>${esc(x.text)}</b>${x.due?`<small class="due ${!x.done&&x.due<T?'late':''}">⏰ ${x.due===T?'VENCE HOY':nice(x.due)}</small>`:''}</div><button class="del" data-del="todos:${x.id}" aria-label="Borrar">×</button></div>`).join('')||'<p class="empty" style="padding:8px 0">VACÍO</p>'}</div>`}).join('');
 }
 function render(anim){renderHome(anim);renderCal(anim);renderFin();renderTodo();renderNotes()}
 
@@ -891,7 +914,7 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
 
 /* ---------- sin sesión no se puede agregar ni editar ---------- */
 const canEdit=()=>!window.SAICO_FIREBASE||(window.saicoAuthed?.()??false);
-const GUARD='[data-inc],[data-recd],[data-quick],[data-add],#fab,#fAdd,[data-tog-ev],[data-tog-td],[data-pay],[data-del],[data-abono],#reset,#demo,[data-npin],[data-ntodo],[data-ncol],#qForm button,#nForm button,#qText,#nText,#qPrio';
+const GUARD='#qDue,#qaDue,[data-inc],[data-recd],[data-quick],[data-add],#fab,#fAdd,[data-tog-ev],[data-tog-td],[data-pay],[data-del],[data-abono],#reset,#demo,[data-npin],[data-ntodo],[data-ncol],#qForm button,#nForm button,#qText,#nText,#qPrio';
 document.addEventListener('click',e=>{const t=e.target.closest(GUARD);if(t&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
 document.addEventListener('focusin',e=>{const t=e.target;if((t.matches?.('#qText,#nText')||t.isContentEditable)&&!canEdit()){t.blur();window.saicoAsk?.()}},true);
 document.addEventListener('submit',e=>{if(['qForm','nForm','qaForm','dForm'].includes(e.target.id)&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
@@ -910,7 +933,7 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
    if(user){$('#aWho').textContent=user.email||user.displayName||'tu cuenta';$('#aLast').textContent=lastSync?'ÚLTIMA SINCRONIZACIÓN: '+new Date(lastSync).toLocaleTimeString('es-CO'):'SINCRONIZANDO…'}
    msg('');$('#acct').showModal();SFX.open()}
  btn.onclick=()=>showAcct();
- if(!CFG){state('','INICIAR SESIÓN');const demo=()=>msg('Aquí en Claude es una vista previa: el inicio de sesión funciona en tu página publicada → lobito7703.github.io/www.portafoliosaico.com/organizador/');['gBtn','aNew','aReset'].forEach(i=>$('#'+i).onclick=demo);$('#acctForm').addEventListener('submit',e=>{e.preventDefault();demo()});$('#aSkip').onclick=()=>$('#acct').close();$('#outBtn').onclick=()=>toast('SESIÓN CERRADA');return}
+ if(!CFG){state('','INICIAR SESIÓN');const demo=()=>msg('Aquí en Claude es una vista previa: el inicio de sesión funciona en tu página publicada → lobito7703.github.io/www.portafoliosaico.com/organizador/');['gBtn','aNew','aReset'].forEach(i=>$('#'+i).onclick=demo);$('#acctForm').addEventListener('submit',e=>{e.preventDefault();demo()});$('#aSkip').onclick=()=>$('#acct').close();$('#outBtn').onclick=()=>toast('SESIÓN CERRADA');$('#bell').onclick=()=>{SFX.click();toast('LOS AVISOS FUNCIONAN EN TU APP INSTALADA')};return}
  state('busy','CONECTANDO');
  const load=src=>new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
  const V='https://cdn.jsdelivr.net/npm/firebase@10.14.1/';
@@ -939,7 +962,46 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
    if($('#acct').open)showAcct();
   });
  }catch(e){state('off','SIN CONEXIÓN')}})();
- function push(now){if(!user||!ref)return;clearTimeout(pushT);pushT=setTimeout(()=>{ref.set({json:JSON.stringify(S),ts:S._ts||Date.now(),dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]}).catch(()=>state('off','SIN CONEXIÓN'))},now?0:700)}
+ function push(now){if(!user||!ref)return;clearTimeout(pushT);pushT=setTimeout(()=>{ref.set({json:JSON.stringify(S),ts:S._ts||Date.now(),dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]},{merge:true}).catch(()=>state('off','SIN CONEXIÓN'))},now?0:700)}
+ /* ---- avisos push ---- */
+ const NDEF={agenda:true,tareas:true,pagos:true,ingresos:true,resumen:true};
+ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+ const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+ const subId=s=>{let h=0;for(const c of s.endpoint)h=(h*31+c.charCodeAt(0))|0;return 's'+(h>>>0).toString(36)};
+ async function curSub(){try{const r=await navigator.serviceWorker.getRegistration();return r&&await r.pushManager.getSubscription()}catch(e){return null}}
+ async function nState(){
+  const st=$('#nSt'),on=$('#nOn'),test=$('#nTest');S.notif={...NDEF,...(S.notif||{})};
+  $$('[data-n]').forEach(c=>c.checked=!!S.notif[c.dataset.n]);
+  const set=(c,t)=>{st.className='nst '+c;st.innerHTML=t};let active=false;
+  if(!user){set('warn','Inicia sesión primero: los avisos salen de tu cuenta.');on.textContent='INICIAR SESIÓN';test.hidden=true}
+  else if(isIOS&&!standalone){set('warn','En iPhone, Apple solo permite avisos desde el ícono de la pantalla de inicio.<br>Safari → botón compartir → <b>Agregar a pantalla de inicio</b>. Ábrela desde ese ícono y vuelve aquí.');on.hidden=true;test.hidden=true}
+  else if(!pushOK){set('warn','Este navegador no permite avisos. En iPhone necesitas iOS 16.4 o más nuevo.');on.hidden=true;test.hidden=true}
+  else if(Notification.permission==='denied'){set('warn','Bloqueaste los avisos. Actívalos en Ajustes → Notificaciones → Saico y vuelve aquí.');on.hidden=true;test.hidden=true}
+  else{const s=await curSub();active=!!s&&Notification.permission==='granted';on.hidden=false;test.hidden=!active;
+   if(active){set('ok','✓ Avisos activos en este dispositivo. Te llegan aunque la app esté cerrada.');on.textContent='DESACTIVAR EN ESTE DISPOSITIVO'}
+   else{set('','Actívalos y te aviso de tu agenda, tareas, pagos e ingresos aunque la app esté cerrada.');on.textContent='ACTIVAR EN ESTE DISPOSITIVO'}}
+  $('#bell').classList.toggle('on',active);return active}
+ async function nEnable(){
+  if(!user){$('#ntf').close();showAcct();return}
+  if(await curSub()&&Notification.permission==='granted'){const s=await curSub();try{await ref.set({subs:{[subId(s)]:firebase.firestore.FieldValue.delete()}},{merge:true})}catch(e){}await s.unsubscribe();toast('AVISOS DESACTIVADOS EN ESTE DISPOSITIVO');SFX.close();nState();return}
+  const st=$('#nSt');st.className='nst';st.textContent='Pidiendo permiso…';
+  const perm=await Notification.requestPermission();if(perm!=='granted'){nState();return}
+  st.textContent='Conectando con el servidor de avisos…';
+  let key;try{key=(await ref.get({source:'server'})).data()?.vapidPub}catch(e){}
+  if(!key){st.className='nst warn';st.innerHTML='El servidor de avisos todavía se está encendiendo. Vuelve a tocar el botón en unos minutos.';return}
+  try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+   let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+   const j=s.toJSON();await ref.set({subs:{[subId(s)]:{endpoint:j.endpoint,keys:j.keys,dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0],at:Date.now()}}},{merge:true});
+   SFX.ok();toast('AVISOS ACTIVADOS 🔔');nState();
+   reg.showNotification('Saico · avisos activos',{body:'Listo, aquí te voy a avisar de tus pendientes.',icon:'img/icon-192.png',badge:'img/icon-192.png'});
+  }catch(e){st.className='nst warn';st.textContent='No se pudo activar: '+(e.message||e)}}
+ $('#bell').onclick=()=>{SFX.open();$('#ntf').showModal();nState()};
+ $('#nOn').onclick=nEnable;
+ $('#nTest').onclick=async()=>{if(!user)return;try{await ref.set({testReq:Date.now()},{merge:true});toast('PRUEBA PEDIDA · LLEGA EN 5 A 15 MIN');SFX.ok()}catch(e){toast('SIN CONEXIÓN')}};
+ $('#ntf').addEventListener('change',e=>{const c=e.target.closest('[data-n]');if(!c)return;if(!canEdit()){c.checked=!c.checked;window.saicoAsk?.();return}S.notif={...NDEF,...(S.notif||{}),[c.dataset.n]:c.checked};save();SFX.click()});
+ setTimeout(()=>{if(pushOK)curSub().then(s=>$('#bell').classList.toggle('on',!!s&&Notification.permission==='granted'))},1500);
  window.saicoPush=()=>push(false);
  window.saicoAuthed=()=>!!user;
  window.saicoAsk=()=>{toast('INICIA SESIÓN PARA AGREGAR O EDITAR');showAcct()};
@@ -973,12 +1035,12 @@ $('#dForm').addEventListener('submit',e=>{e.preventDefault();cur.save(Object.fro
 
 /* captura rápida */
 let qaT='todo',qaP='hoy';
-function setQA(t){qaT=t;$$('#qaType button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#qaTodo').hidden=t!=='todo';$('#qaText').placeholder=t==='note'?'Escribe la nota…':'Ej: Llamar a César';$('#qaEv').hidden=t!=='event';$('#qaEv').style.display=t==='event'?'grid':'none'}
-function openQA(t){setQA(t);$('#qaText').value='';$('#qaDate').value=curV==='calendario'?sel:T;$('#qaTime').value='';$('#qa').showModal();SFX.open();setTimeout(()=>$('#qaText').focus(),40)}
+function setQA(t){qaT=t;$$('#qaType button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#qaTodo').hidden=t!=='todo';$('#qaText').placeholder=t==='note'?'Escribe la nota…':'Ej: Llamar a César';$('#qaEv').hidden=t!=='event';$('#qaDueL').hidden=t!=='todo';$('#qaDueL').style.display=t==='todo'?'':'none';$('#qaEv').style.display=t==='event'?'grid':'none'}
+function openQA(t){setQA(t);$('#qaText').value='';$('#qaDate').value=curV==='calendario'?sel:T;$('#qaTime').value='';$('#qaDue').value='';$('#qa').showModal();SFX.open();setTimeout(()=>$('#qaText').focus(),40)}
 $('#qaType').onclick=e=>{const b=e.target.closest('button');if(b)setQA(b.dataset.t)};
 $('#qaTodo').onclick=e=>{const b=e.target.closest('button');if(b){qaP=b.dataset.p;$$('#qaTodo button').forEach(x=>x.classList.toggle('on',x===b))}};
 $('#qaForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#qaText').value.trim();if(!t)return;
-  if(qaT==='note')S.notes.unshift({id:uid(),text:t,color:'or',pin:false,ts:Date.now()});else if(qaT==='todo')S.todos.push({id:uid(),text:t,prio:qaP,done:false});else S.events.push({id:uid(),title:t,date:$('#qaDate').value||T,time:$('#qaTime').value,cat:'Trabajo',done:false});
+  if(qaT==='note')S.notes.unshift({id:uid(),text:t,color:'or',pin:false,ts:Date.now()});else if(qaT==='todo')S.todos.push({id:uid(),text:t,prio:qaP,done:false,due:$('#qaDue').value||''});else S.events.push({id:uid(),title:t,date:$('#qaDate').value||T,time:$('#qaTime').value,cat:'Trabajo',done:false});
   save();$('#qa').close();render();toast(qaT==='todo'?'TAREA GUARDADA':qaT==='note'?'NOTA GUARDADA':'PENDIENTE AGENDADO');SFX.ok();bits(innerWidth/2,innerHeight-80,16,90)});
 $$('[data-close]').forEach(b=>b.onclick=()=>{b.closest('dialog').close();SFX.close()});
 
@@ -1023,7 +1085,7 @@ $('#fab').onclick=()=>openQA('todo');
 const sndBtn=$('#snd');sndBtn.classList.toggle('off',MUTE);
 sndBtn.onclick=()=>{MUTE=!MUTE;try{localStorage.setItem('saico-mute',MUTE?'1':'0')}catch(e){}sndBtn.classList.toggle('off',MUTE);if(MUTE)stopHum();else{startHum();SFX.ok()}toast(MUTE?'SONIDO APAGADO':'SONIDO ENCENDIDO')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHum();else if(!$('#app').hidden)startHum()});
-$('#qForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#qText').value.trim();if(!t)return;S.todos.push({id:uid(),text:t,prio:$('#qPrio').value,done:false});$('#qText').value='';save();renderTodo();renderHome();toast('TAREA AGREGADA');SFX.ok()});
+$('#qForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#qText').value.trim();if(!t)return;S.todos.push({id:uid(),text:t,prio:$('#qPrio').value,done:false,due:$('#qDue').value||''});$('#qText').value='';$('#qDue').value='';save();renderTodo();renderHome();toast('TAREA AGREGADA');SFX.ok()});
 $('#reset').onclick=()=>{S={events:[],todos:[],incomes:[],incomeFixed:[],expenses:[],fixed:[],debts:[],notes:[]};save();render(true)};
 $('#demo').onclick=()=>{S=demo();save();render(true)};
 $('#replay').onclick=()=>exitToPC();
