@@ -41,7 +41,16 @@ jobs:
         working-directory: .github/avisos
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-        run: node avisos.mjs
+        shell: bash
+        run: |
+          set -o pipefail
+          node avisos.mjs 2>&1 | tee /tmp/salida.txt
+      - name: Guardar el error para revisarlo
+        if: failure()
+        run: |
+          { echo "Falló: $(date -u +%FT%TZ)"; echo "Google: ${{ steps.gauth.outcome }}"; tail -n 40 /tmp/salida.txt 2>/dev/null; } | sed -E 's/(ya29|eyJ)[A-Za-z0-9._-]+/[oculto]/g' > .github/estado-avisos.txt
+          git config user.name "saico-avisos"; git config user.email "actions@users.noreply.github.com"
+          git add .github/estado-avisos.txt && git commit -m "Avisos: registro de error" && git push || true
       - name: Mantener activo (GitHub pausa tareas programadas tras 60 días sin cambios)
         run: |
           last=$(git log -1 --format=%ct)
