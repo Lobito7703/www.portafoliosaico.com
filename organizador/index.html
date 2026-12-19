@@ -212,6 +212,9 @@ img.px{image-rendering:pixelated}
 .acct:not(.on):not(.busy){color:#fff;border-color:transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box}
 @media(max-width:480px){.acct-out span{display:none}}
 .locked .lockable{opacity:.55}
+.gd{width:min(520px,94vw)}.gstep{font:400 17px var(--vt);color:var(--or2);letter-spacing:.06em}
+.gbody{color:var(--ink);font-size:15px;line-height:1.55}.gbody ul{margin:6px 0 0;padding-left:18px;display:grid;gap:7px}.gbody li::marker{color:var(--mo)}.gbody b{color:var(--or2);font-weight:600}
+.gdots{display:flex;gap:6px;justify-content:center}.gdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18);transition:.25s}.gdots i.on{width:22px;border-radius:6px;background:var(--grad)}
 .avd{width:min(720px,96vw)}.avd form{max-height:90vh;overflow:auto}
 .avgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
 .avprev{display:grid;gap:10px;justify-items:center;position:sticky;top:0}
@@ -331,7 +334,7 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
       <div>
         <div class="motion"><i></i><span id="motionTxt">MOVIMIENTO DETECTADO</span></div>
         <div class="lbl" id="hoyTxt"></div>
-        <h1 class="gtx" id="saludo">HOLA, NICOLÁS</h1>
+        <h1 class="gtx" id="saludo">HOLA</h1>
         <p id="resumenTxt"></p>
         <button class="btn" data-quick="event">+ NUEVO PENDIENTE</button>
       </div>
@@ -342,7 +345,7 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
     <div class="glass an tilt" style="--i:3"><div class="hd"><h2>PRÓXIMOS</h2><a href="#calendario">ver agenda ›</a></div><div id="homeEv"></div></div>
     <div class="glass an tilt" style="--i:4"><div class="hd"><h2 id="homeMeterT">MEDIDOR</h2><a href="#finanzas">ver dinero ›</a></div><div id="homeMeter"></div></div>
   </div>
-  <div class="sample"><span>Datos de ejemplo hasta que inicies sesión. Con tu cuenta todo se sincroniza entre dispositivos.</span><button id="reset">EMPEZAR EN BLANCO</button><button id="demo">VOLVER AL EJEMPLO</button><button id="replay">VER INTRO</button></div>
+  <div class="sample"><span id="sampleTxt">Inicia sesión para empezar: tu información queda guardada solo en tu cuenta.</span><button id="guideBtn">¿CÓMO FUNCIONA?</button><button id="reset">BORRAR TODO</button><button id="demo" hidden>VOLVER AL EJEMPLO</button><button id="replay">VER INTRO</button></div>
 </section>
 
 <!-- CAM 02 · AGENDA -->
@@ -593,6 +596,13 @@ dialog input,dialog select{min-height:48px;border:1px solid var(--line);border-r
   <div class="dact"><button type="button" class="btn g" data-close>CANCELAR</button><button class="btn">GUARDAR</button></div>
 </form></dialog>
 
+<dialog id="guide" class="gd"><form method="dialog"><img class="px dw" src="img/px-cabeza.png" alt="">
+  <div class="gstep" id="gStep"></div>
+  <h3 class="gtx" id="gT"></h3>
+  <div class="gbody" id="gB"></div>
+  <div class="gdots" id="gDots"></div>
+  <div class="dact"><button type="button" class="btn g" id="gPrev">ATRÁS</button><button type="button" class="btn" id="gNext">SIGUIENTE</button></div>
+</form></dialog>
 <dialog id="avDlg" class="avd"><form method="dialog" id="avForm"><img class="px dw" src="img/px-cabeza.png" alt="">
   <h3 class="gtx">TU AVATAR</h3>
   <div class="seg" id="avTabs"><button type="button" data-m="make">CREAR</button><button type="button" data-m="photo">DESDE FOTO</button><button type="button" data-m="wolf">LOBO SAICO</button></div>
@@ -695,14 +705,22 @@ function demo(){
       {id:uid(),name:'Cámara a cuotas',total:3000000,paid:1500000,quota:250000,day:10}]
   };
 }
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S=demo();
+const PUBLIC=!!window.SAICO_FIREBASE;
+function blank(){return{events:[],todos:[],incomes:[],incomeFixed:[],expenses:[],fixed:[],debts:[],notes:[],notif:{agenda:true,tareas:true,pagos:true,ingresos:true,resumen:true},name:'',_ts:0}}
+let curKey=PUBLIC?null:KEY;
+let S;
+if(PUBLIC){try{localStorage.removeItem(KEY)}catch(e){}S=blank()}
+else{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S)S=demo()}
 if(!S.incomeFixed)S.incomeFixed=[];
-if(!S.notes)S.notes=[
+if(!S.notes&&!PUBLIC)S.notes=[
   {id:uid(),text:'Ideas para el reel de Akita:\n- transición con el lobo\n- audio retro',color:'or',pin:true,ts:Date.now()-864e5},
   {id:uid(),text:'Preguntarle a César por el periódico impreso de Norgtech',color:'mo',pin:false,ts:Date.now()-36e5},
   {id:uid(),text:'Contraseña del wifi del estudio está en el cajón, no aquí 😉'.replace(' 😉',''),color:'blu',pin:false,ts:Date.now()-72e5}];
-const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!S.notes)S.notes=[];
+const saveLocal=()=>{if(!curKey)return;try{localStorage.setItem(curKey,JSON.stringify(S))}catch(e){}};
+window.saicoSwitch=(uid,name)=>{curKey=uid?KEY+':'+uid:null;let c=null;if(uid){try{c=JSON.parse(localStorage.getItem(curKey))}catch(e){}}S=c||blank();if(!S.notes)S.notes=[];if(!S.incomeFixed)S.incomeFixed=[];if(uid&&!S.name&&name)S.name=name;render();setBootName();return !!c};
+window.saicoLoad=j=>{S=j;if(!S.notes)S.notes=[];if(!S.incomeFixed)S.incomeFixed=[];saveLocal();render();setBootName()};
+window.saicoGet=()=>S;
 const save=()=>{S._ts=Date.now();saveLocal();window.saicoPush?.()};
 
 /* ---------- efectos ---------- */
@@ -822,10 +840,10 @@ function meter(el,m){
 }
 
 /* ---------- CAM 01 ---------- */
-function applyAvatar(){const im=$('#wolfImg'),av=S.avatar&&S.avatar.img;im.src=av||'img/px-cabeza.png';im.classList.toggle('mine',!!av);$('#tagId').textContent='SUJETO: '+up((S.name||'Nicolás').replace(/\s+/g,'_'))+' ✓'}
+function applyAvatar(){const im=$('#wolfImg'),av=S.avatar&&S.avatar.img;im.src=av||'img/px-cabeza.png';im.classList.toggle('mine',!!av);$('#tagId').textContent='SUJETO: '+up((S.name||'Invitado').replace(/\s+/g,'_'))+' ✓'}
 function renderHome(anim){applyAvatar();
   $('#hoyTxt').textContent=up(DIA[today.getDay()])+' '+today.getDate()+' '+up(MES[today.getMonth()]);
-  const h=new Date().getHours();$('#saludo').textContent=(h<12?'BUENOS DÍAS':h<19?'BUENAS TARDES':'BUENAS NOCHES')+', '+up(S.name||'NICOLÁS');
+  const h=new Date().getHours();$('#saludo').textContent=(h<12?'BUENOS DÍAS':h<19?'BUENAS TARDES':'BUENAS NOCHES')+(S.name?', '+up(S.name):'');
   const hoyEv=S.events.filter(e=>e.date===T&&!e.done).length,hoyTd=S.todos.filter(t=>t.prio==='hoy'&&!t.done).length;
   $('#motionTxt').textContent=hoyEv+hoyTd?'MOVIMIENTO DETECTADO':'SIN MOVIMIENTO · TODO EN ORDEN';
   $('#resumenTxt').textContent=`Hoy tienes ${hoyEv} pendiente${hoyEv===1?'':'s'} en agenda y ${hoyTd} tarea${hoyTd===1?'':'s'} para hoy.`;
@@ -956,25 +974,34 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
   try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
   auth.getRedirectResult().catch(e=>msg(em(e)));
   auth.onAuthStateChanged(async u=>{
-   user=u;if(unsub){unsub();unsub=null}
+   const prev=user&&user.uid;user=u;if(unsub){unsub();unsub=null}clearTimeout(pushT);ref=null;
    $('#outBtn').hidden=!u;document.body.classList.toggle('locked',!u);$$('[data-edit]').forEach(e=>e.contentEditable=u?'true':'false');
-   if(!u){state('off','INICIAR SESIÓN');if(!$('#app').hidden&&!ss.get('saico-skipacct'))setTimeout(()=>{if(!user&&!$('#acct').open)showAcct()},700);return}
-   state('busy','SINCRONIZANDO');ref=db.collection('usuarios').doc(u.uid);
-   try{const snap=await ref.get();const d=snap.exists&&snap.data();
-    if(d&&d.json&&(d.ts||0)>(S._ts||0)){S=JSON.parse(d.json);if(!S.notes)S.notes=[];if(!S.incomeFixed)S.incomeFixed=[];saveLocal();render();toast('DATOS CARGADOS DE TU CUENTA')}
+   const first=u&&((u.displayName||'').split(' ')[0]||(u.email||'').split('@')[0].replace(/[._\d]+/g,' ').trim().split(' ')[0]||'');
+   const nice=first?first[0].toUpperCase()+first.slice(1):'';
+   $('#sampleTxt').textContent=u?('Tu información se guarda solo en la cuenta '+(u.email||'')+' y se sincroniza en todos tus dispositivos.'):'Inicia sesión para empezar: tu información queda guardada solo en tu cuenta.';
+   $('#reset').hidden=!u;
+   if(!u){window.saicoSwitch(null);state('off','INICIAR SESIÓN');if(!$('#app').hidden&&!ss.get('saico-skipacct'))setTimeout(()=>{if(!user&&!$('#acct').open)showAcct()},700);return}
+   const hadCache=window.saicoSwitch(u.uid,nice);
+   state('busy','SINCRONIZANDO');const myRef=ref=db.collection('usuarios').doc(u.uid);
+   try{const snap=await myRef.get();if(!user||user.uid!==u.uid)return;const d=snap.exists&&snap.data();const cur=window.saicoGet();
+    if(d&&d.json&&(d.ts||0)>(cur._ts||0)){window.saicoLoad(JSON.parse(d.json));if(prev!==u.uid)toast('BIENVENIDO DE NUEVO'+(window.saicoGet().name?', '+window.saicoGet().name.toUpperCase():''))}
+    else if(!(d&&d.json)&&!hadCache){const n=window.saicoGet();n.name=n.name||nice;n._ts=Date.now();window.saicoLoad(n);push(true);setTimeout(()=>window.saicoGuide?.(true),900)}
     else push(true);
    }catch(e){state('off','SIN CONEXIÓN')}
-   unsub=ref.onSnapshot({includeMetadataChanges:true},snap=>{
+   if(!user||user.uid!==u.uid)return;
+   unsub=myRef.onSnapshot({includeMetadataChanges:true},snap=>{
+    if(!user||user.uid!==u.uid)return;
     if(snap.metadata.hasPendingWrites){state('busy','GUARDANDO');return}
     state(snap.metadata.fromCache?'off':'on',snap.metadata.fromCache?'SIN CONEXIÓN':'EN LÍNEA · '+((user.email||'').split('@')[0]||'CUENTA').toUpperCase().slice(0,12));
     if(!snap.metadata.fromCache)lastSync=Date.now();
-    const d=snap.data();if(d&&d.json&&(d.ts||0)>(S._ts||0)){S=JSON.parse(d.json);if(!S.notes)S.notes=[];if(!S.incomeFixed)S.incomeFixed=[];saveLocal();
-     const f=document.activeElement;if(!(f&&(f.isContentEditable||/INPUT|TEXTAREA/.test(f.tagName))))render();toast('ACTUALIZADO DESDE OTRO DISPOSITIVO')}
+    const d=snap.data();if(d&&d.json&&(d.ts||0)>(window.saicoGet()._ts||0)){const f=document.activeElement;window.saicoLoad(JSON.parse(d.json));
+     if(f&&(f.isContentEditable||/INPUT|TEXTAREA/.test(f.tagName)))try{f.focus()}catch(e){}toast('ACTUALIZADO DESDE OTRO DISPOSITIVO')}
    },()=>state('off','SIN CONEXIÓN'));
    if($('#acct').open)showAcct();
   });
  }catch(e){state('off','SIN CONEXIÓN')}})();
- function push(now){if(!user||!ref)return;clearTimeout(pushT);pushT=setTimeout(()=>{ref.set({json:JSON.stringify(S),ts:S._ts||Date.now(),dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]},{merge:true}).catch(()=>state('off','SIN CONEXIÓN'))},now?0:700)}
+ async function fullSignOut(){const id=user&&user.uid;try{const sb=await curSub();if(sb){if(ref)await ref.set({subs:{[subId(sb)]:firebase.firestore.FieldValue.delete()}},{merge:true});await sb.unsubscribe()}}catch(e){}await auth.signOut();try{if(id)localStorage.removeItem(KEY+':'+id)}catch(e){}try{await db.terminate();await db.clearPersistence()}catch(e){}ss.set('saico-boot','1');location.reload()}
+ function push(now){if(!user||!ref)return;const r=ref,id=user.uid;clearTimeout(pushT);pushT=setTimeout(()=>{if(!user||user.uid!==id)return;const cur=window.saicoGet();r.set({json:JSON.stringify(cur),ts:cur._ts||Date.now(),dev:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||['?'])[0]},{merge:true}).catch(()=>state('off','SIN CONEXIÓN'))},now?0:700)}
  /* ---- avisos push ---- */
  const NDEF={agenda:true,tareas:true,pagos:true,ingresos:true,resumen:true};
  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1026,9 +1053,9 @@ if(window.SAICO_FIREBASE)document.body.classList.add('locked');
  $('#acctForm').addEventListener('submit',async e=>{e.preventDefault();if(user){$('#acct').close();return}msg('Entrando…');try{await auth.signInWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('SESIÓN INICIADA')}catch(er){msg(em(er))}});
  $('#aNew').onclick=async()=>{msg('Creando cuenta…');try{await auth.createUserWithEmailAndPassword($('#aEmail').value.trim(),$('#aPass').value);SFX.ok();toast('CUENTA CREADA')}catch(er){msg(em(er))}};
  $('#aReset').onclick=async()=>{const m=$('#aEmail').value.trim();if(!m){msg('Escribe tu correo primero.');return}try{await auth.sendPasswordResetEmail(m);msg('Te enviamos un correo para cambiar la clave.')}catch(er){msg(em(er))}};
- $('#outBtn').onclick=async()=>{if(!auth)return;await auth.signOut();SFX.close();toast('SESIÓN CERRADA')};
+ $('#outBtn').onclick=async()=>{if(!auth)return;SFX.close();toast('CERRANDO SESIÓN…');fullSignOut()};
  $('#aSkip').onclick=()=>{ss.set('saico-skipacct','1');$('#acct').close();toast('PUEDES ENTRAR CUANDO QUIERAS DESDE EL BOTÓN DE ARRIBA')};
- $('#aOut').onclick=async()=>{await auth.signOut();toast('SESIÓN CERRADA · LOS DATOS SIGUEN EN ESTE DISPOSITIVO');$('#acct').close()};
+ $('#aOut').onclick=async()=>{toast('CERRANDO SESIÓN…');$('#acct').close();fullSignOut()};
 })();
 
 /* ---------- formularios ---------- */
@@ -1102,8 +1129,8 @@ function qDueSync(){const v=$('#qDue').value,b=$('#qDueBtn');b.classList.toggle(
 $('#qDueBtn').onclick=e=>{if(!canEdit()){window.saicoAsk?.();return}if(e.target.id==='qDueX'){$('#qDue').value='';qDueSync();SFX.click();return}const d=$('#qDue');try{d.showPicker()}catch(x){d.focus();d.click()}};
 $('#qDue').addEventListener('change',qDueSync);
 $('#qForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#qText').value.trim();if(!t)return;S.todos.push({id:uid(),text:t,prio:$('#qPrio').value,done:false,due:$('#qDue').value||''});$('#qText').value='';$('#qDue').value='';qDueSync();save();renderTodo();renderHome();toast('TAREA AGREGADA');SFX.ok()});
-$('#reset').onclick=()=>{S={events:[],todos:[],incomes:[],incomeFixed:[],expenses:[],fixed:[],debts:[],notes:[]};save();render(true)};
-$('#demo').onclick=()=>{S=demo();save();render(true)};
+$('#reset').onclick=()=>{if(!confirm('¿Borrar TODA la información de esta cuenta? Tareas, agenda, dinero y notas. No se puede deshacer.'))return;const keep={name:S.name,avatar:S.avatar,notif:S.notif,onboarded:true};S={...blank(),...keep};save();render(true);toast('CUENTA EN BLANCO')};
+$('#demo').onclick=()=>{S=demo();save();render(true)};if(PUBLIC){$('#demo').hidden=true;$('#reset').hidden=true}else $('#demo').hidden=false;
 $('#replay').onclick=()=>exitToPC();
 
 
@@ -1161,7 +1188,8 @@ $('#replay').onclick=()=>exitToPC();
  addEventListener('resize',()=>setPan(pan));
 }
 /* ---------- INTRO: PC retro + zoom a la pantalla ---------- */
-const BOOT=['SAICO SECURITY SYSTEM  v1.986','(c) LOBO INDUSTRIES · BUCARAMANGA','','MEMORIA ............ 640K OK','CAM 01 INICIO ...... OK','CAM 02 AGENDA ...... OK','CAM 03 DINERO ...... OK','CAM 04 POR HACER ... OK','','TURNO NOCTURNO: NICOLÁS'];
+function setBootName(){BOOT[BOOT.length-1]='TURNO NOCTURNO: '+up(S.name||'INVITADO')}
+const BOOT=['SAICO SECURITY SYSTEM  v1.986','(c) LOBO INDUSTRIES · BUCARAMANGA','','MEMORIA ............ 640K OK','CAM 01 INICIO ...... OK','CAM 02 AGENDA ...... OK','CAM 03 DINERO ...... OK','CAM 04 POR HACER ... OK','','TURNO NOCTURNO: INVITADO'];setBootName();
 let booting=false,ready=false,timers=[];
 function startBoot(){$('.stage').style.animationPlayState='running';
   const boot=$('#boot');boot.hidden=false;boot.style.opacity=1;$('#scene').style.transform='';$('#scene').getAnimations().forEach(a=>a.cancel());
@@ -1205,6 +1233,23 @@ if(standalone||ss.get('saico-boot')||location.hash==='#nueva'){$('#boot').hidden
 
 /* App instalable (funciona al publicarla en GitHub Pages) */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent')){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('saico-upd')){sessionStorage.setItem('saico-upd','1');location.reload()}})}}catch(e){}
+const GUIDE=[
+ ['BIENVENIDA','TU ORGANIZADOR SAICO','<p>Aquí organizas tu agenda, tus tareas, tu dinero y tus notas en un solo lugar.</p><ul><li>Todo lo que agregues se guarda <b>solo en tu cuenta</b>.</li><li>Entra con la misma cuenta en el celular o el computador y verás lo mismo.</li><li>Arriba están las 5 <b>cámaras</b> (secciones). Esta guía te las explica rápido.</li></ul>'],
+ ['CAM 01','INICIO','<ul><li>Te muestra el <b>resumen del día</b>: pendientes próximos, tareas de hoy y cómo va tu dinero del mes.</li><li>Toca el <b>✎</b> junto a tu imagen para crear tu <b>avatar pixel</b> o convertir una foto en pixel.</li><li>El botón <b>+</b> de abajo a la derecha sirve para anotar rápido una tarea, un pendiente o una nota desde cualquier sección.</li></ul>'],
+ ['CAM 02','AGENDA','<ul><li>Calendario del mes: toca un día para ver lo que tienes.</li><li>Agrega <b>pendientes</b> con fecha y hora, y márcalos cuando estén listos.</li><li>Tus pagos fijos y cuotas de deudas aparecen solos en su día.</li></ul>'],
+ ['CAM 03','DINERO','<ul><li><b>Ingresos fijos estimados</b>: lo que te llega cada mes. Márcalos con <b>✓</b> si llegaron o <b>✗</b> si no (se resta del estimado).</li><li><b>Fluctuantes</b>: trabajos o pagos sueltos del mes.</li><li><b>Gastos</b>, <b>gastos fijos</b> (márcalos como pagados) y <b>deudas</b> (usa ABONAR).</li><li>El <b>medidor</b> te dice cuánto te queda este mes.</li></ul>'],
+ ['CAM 04','POR HACER','<ul><li>Tus tareas en tres columnas: <b>Hoy</b>, <b>Esta semana</b> y <b>Algún día</b>.</li><li>Ponles <b>fecha límite</b> con el botón del calendario y te aviso antes de que venzan.</li><li>Tócalas para marcarlas como hechas.</li></ul>'],
+ ['CAM 05','NOTAS','<ul><li>Ideas y apuntes rápidos con colores.</li><li>Puedes <b>fijarlas</b> arriba, buscarlas o convertir una nota en tarea.</li><li>Toca el texto de una nota para editarla.</li></ul>'],
+ ['AVISOS Y CUENTA','LISTO PARA EMPEZAR','<ul><li>La <b>🔔</b> activa los avisos en tu celular: agenda, tareas que vencen, pagos y el resumen de la mañana. En iPhone, abre la app desde el ícono de tu pantalla de inicio.</li><li><b>ENTRAR / SALIR</b> arriba para tu cuenta.</li><li>El <b>logo Saico</b> te devuelve al escritorio.</li><li>Puedes volver a ver esta guía en Inicio → <b>¿CÓMO FUNCIONA?</b></li></ul>']
+];
+let gi=0;
+function gShow(){const g=GUIDE[gi];$('#gStep').textContent=g[0]+' · '+(gi+1)+'/'+GUIDE.length;$('#gT').textContent=g[1];$('#gB').innerHTML=g[2];
+  $('#gDots').innerHTML=GUIDE.map((x,i)=>`<i class="${i===gi?'on':''}"></i>`).join('');$('#gPrev').style.visibility=gi?'visible':'hidden';$('#gNext').textContent=gi===GUIDE.length-1?'¡EMPEZAR!':'SIGUIENTE'}
+window.saicoGuide=()=>{gi=0;gShow();if(!$('#guide').open)$('#guide').showModal();SFX.open()};
+$('#gPrev').onclick=()=>{if(gi>0){gi--;gShow();SFX.click()}};
+$('#gNext').onclick=()=>{if(gi<GUIDE.length-1){gi++;gShow();SFX.click()}else{$('#guide').close();if(!S.onboarded&&window.saicoAuthed?.()){S.onboarded=true;save()}SFX.ok()}};
+$('#guideBtn').onclick=()=>window.saicoGuide();
+
 window.saicoState=()=>S;
 window.saicoSetAvatar=(av,name)=>{S.avatar=av;S.name=name||'';save();renderHome();toast(av?'AVATAR GUARDADO':'VOLVISTE AL LOBO SAICO');SFX.ok();const[x,y]=center($('#wolf'));bits(x,y,18,110)};
 /* ---------- Avatar pixel: creador + foto a pixel ---------- */
