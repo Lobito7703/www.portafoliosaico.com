@@ -125,7 +125,6 @@ img.px{image-rendering:pixelated}
  <div id="scene"><div class="stage" id="stage">
   <img src="img/oficina.webp" alt="" decoding="async">
   <video id="vbg" muted loop autoplay playsinline preload="auto" poster="img/oficina.webp"></video>
-  <div class="beam"><i style="left:15.58%;top:13.47%"></i><i style="left:17.55%;top:19.87%;animation-delay:2s"></i><i style="left:14.59%;top:15.60%;animation-delay:4s"></i><i style="left:19.53%;top:17.74%;animation-delay:6s"></i><i style="left:16.56%;top:24.13%;animation-delay:8s"></i><i style="left:18.54%;top:11.34%;animation-delay:3s"></i><i style="left:21.50%;top:22.00%;animation-delay:7s"></i></div>
   <div class="roomflick"></div>
   <button type="button" class="hot fx-glitch" data-hot="póster del lobo" aria-label="póster del lobo" style="left:61.93%;top:10.93%;width:19.57%;height:44.12%;background-size:510.948% 226.666%;background-position:77.004% 19.562%"></button>
   <button type="button" class="hot fx-hop idle-sway" data-hot="lobo lego" aria-label="lobo lego" style="left:60.56%;top:55.67%;width:9.44%;height:33.08%;background-size:1059.205% 302.289%;background-position:66.878% 83.190%"></button>
@@ -223,6 +222,18 @@ img.px{image-rendering:pixelated}
 .acct:not(.on):not(.busy){color:#fff;border-color:transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box}
 @media(max-width:480px){.acct-out span{display:none}}
 .locked .lockable{opacity:.55}
+.avd{width:min(720px,96vw)}.avd form{max-height:90vh;overflow:auto}
+.avgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
+.avprev{display:grid;gap:10px;justify-items:center;position:sticky;top:0}
+.avprev canvas,.avprev img{width:200px;height:200px;image-rendering:pixelated;border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(168,85,247,.35),rgba(0,0,0,.35) 70%);border:1px solid var(--line);filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.avside{display:grid;gap:10px;min-width:0}.avrow{display:grid;gap:6px}.avrow>span{font:400 16px var(--vt);color:var(--or2)}
+.avrow .chips button{min-height:36px;font-size:9px;padding:0 10px}
+.swl{display:flex;gap:7px;flex-wrap:wrap}.swl button{width:32px;height:32px;border-radius:9px;border:2px solid rgba(255,255,255,.15);padding:0;transition:.15s}.swl button.on{border-color:#fff;box-shadow:0 0 0 2px var(--mo),0 0 14px var(--mo);transform:scale(1.08)}
+.avup{display:grid!important;gap:4px;place-items:center;text-align:center;padding:22px;border:1.5px dashed var(--mo);border-radius:14px;cursor:pointer;background:rgba(168,85,247,.08)}.avup input{display:none}.avup b{font:700 11px var(--px);color:var(--ink)}
+.avnote{color:var(--mut);font:400 18px var(--vt)}
+.avedit{position:absolute;right:-6px;bottom:-6px;z-index:3;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,var(--or),var(--mo));color:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 6px 18px rgba(168,85,247,.45);cursor:pointer}
+.target img.mine{image-rendering:pixelated;border-radius:10px}
+@media(max-width:600px){.avgrid{grid-template-columns:1fr}.avprev{position:static}.avprev canvas,.avprev img{width:160px;height:160px}}
 .bell{position:relative}.bell i{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--mut);display:none}.bell.on i{display:block;background:var(--ok);box-shadow:0 0 8px var(--ok)}.bell.on{color:var(--ok)}
 .ntf .nrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.ntf .nrow b{display:block;font-size:14px}.ntf .nrow small{color:var(--mut);font:400 16px var(--vt)}
 .sw{position:relative;width:52px;height:30px;flex:none;appearance:none;-webkit-appearance:none;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid var(--line);transition:.2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:.2s var(--ease)}.sw:checked{background:linear-gradient(90deg,var(--or),var(--mo));border-color:transparent}.sw:checked::after{left:25px;background:#fff}
@@ -324,7 +335,8 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
       <button class="target" id="wolf" aria-label="Tocar al lobo">
         <span class="bubble" id="bubble"></span>
         <img class="px sh" id="wolfImg" src="img/px-cabeza.png" alt="Lobo Saico en pixel art">
-        <span class="tag-id">SUJETO: LOBO_SAICO ✓</span>
+        <span class="tag-id" id="tagId">SUJETO: LOBO_SAICO ✓</span>
+        <span class="avedit" id="avEdit" role="button" aria-label="Editar avatar">✎</span>
       </button>
       <div>
         <div class="motion"><i></i><span id="motionTxt">MOVIMIENTO DETECTADO</span></div>
@@ -591,6 +603,16 @@ dialog input,dialog select{min-height:48px;border:1px solid var(--line);border-r
   <div class="dact"><button type="button" class="btn g" data-close>CANCELAR</button><button class="btn">GUARDAR</button></div>
 </form></dialog>
 
+<dialog id="avDlg" class="avd"><form method="dialog" id="avForm"><img class="px dw" src="img/px-cabeza.png" alt="">
+  <h3 class="gtx">TU AVATAR</h3>
+  <div class="seg" id="avTabs"><button type="button" data-m="make">CREAR</button><button type="button" data-m="photo">DESDE FOTO</button><button type="button" data-m="wolf">LOBO SAICO</button></div>
+  <div class="avgrid">
+    <div class="avprev"><canvas id="avCv" width="32" height="32"></canvas><img id="avWolf" class="px" src="img/px-cabeza.png" alt="" hidden>
+      <button type="button" class="btn g" id="avRnd">🎲 ALEATORIO</button></div>
+    <div class="avside"><label>Cómo te saludo<input id="avName" maxlength="18" placeholder="Ej: Nicolás"></label><div id="avPanel"></div></div>
+  </div>
+  <div class="dact"><button type="button" class="btn g" data-close>CANCELAR</button><button type="button" class="btn" id="avSave">GUARDAR AVATAR</button></div>
+</form></dialog>
 <dialog id="ntf" class="ntf"><form method="dialog" id="ntfForm"><img class="px dw" src="img/px-cabeza.png" alt="">
   <h3 class="gtx">AVISOS AL CELULAR</h3>
   <div class="nst" id="nSt">Revisando…</div>
@@ -713,7 +735,6 @@ function interfere(strong,label){
   if(!label)SFX.interf(strong);
 }
 function loopInterf(){setTimeout(()=>{if(!RM)interfere(false);loopInterf()},12000+Math.random()*14000)}
-loopInterf();
 function staticBurst(ms=260){noise.classList.add('hot');setTimeout(()=>noise.classList.remove('hot'),ms)}
 const COLORS=['#ff7a1a','#e0459b','#a855f7','#ffad6b','#38d0ff'];
 function bits(x,y,n=10,spread=60){if(RM)return;for(let i=0;i<n;i++){const s=document.createElement('i');s.className='bit';s.style.left=x-3+'px';s.style.top=y-3+'px';s.style.background=COLORS[i%COLORS.length];document.body.appendChild(s);
@@ -811,9 +832,10 @@ function meter(el,m){
 }
 
 /* ---------- CAM 01 ---------- */
-function renderHome(anim){
+function applyAvatar(){const im=$('#wolfImg'),av=S.avatar&&S.avatar.img;im.src=av||'img/px-cabeza.png';im.classList.toggle('mine',!!av);$('#tagId').textContent='SUJETO: '+up((S.name||'Nicolás').replace(/\s+/g,'_'))+' ✓'}
+function renderHome(anim){applyAvatar();
   $('#hoyTxt').textContent=up(DIA[today.getDay()])+' '+today.getDate()+' '+up(MES[today.getMonth()]);
-  const h=new Date().getHours();$('#saludo').textContent=(h<12?'BUENOS DÍAS':h<19?'BUENAS TARDES':'BUENAS NOCHES')+', NICOLÁS';
+  const h=new Date().getHours();$('#saludo').textContent=(h<12?'BUENOS DÍAS':h<19?'BUENAS TARDES':'BUENAS NOCHES')+', '+up(S.name||'NICOLÁS');
   const hoyEv=S.events.filter(e=>e.date===T&&!e.done).length,hoyTd=S.todos.filter(t=>t.prio==='hoy'&&!t.done).length;
   $('#motionTxt').textContent=hoyEv+hoyTd?'MOVIMIENTO DETECTADO':'SIN MOVIMIENTO · TODO EN ORDEN';
   $('#resumenTxt').textContent=`Hoy tienes ${hoyEv} pendiente${hoyEv===1?'':'s'} en agenda y ${hoyTd} tarea${hoyTd===1?'':'s'} para hoy.`;
@@ -1053,7 +1075,8 @@ function wolfHit(btn,img,alt){btn.classList.remove('hit');void btn.offsetWidth;b
 /* ---------- clics ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-stat]');if(!b)return;const d=b.dataset;
-  if(b.id==='wolf'){wolfHit(b,$('#wolfImg'),['img/px-cabeza.png','img/px-cabeza-cam.png']);const bb=$('#bubble');bb.textContent=FRASES[fi++%FRASES.length];bb.classList.add('on');clearTimeout(bb._t);bb._t=setTimeout(()=>bb.classList.remove('on'),1800)}
+  if(b.id==='wolf'&&e.target.closest('#avEdit')){if(!canEdit()){window.saicoAsk?.();return}SFX.open();window.saicoAvatarOpen();return}
+  if(b.id==='wolf'){const av=S.avatar&&S.avatar.img;wolfHit(b,$('#wolfImg'),av?[av,av]:['img/px-cabeza.png','img/px-cabeza-cam.png']);const bb=$('#bubble');bb.textContent=FRASES[fi++%FRASES.length];bb.classList.add('on');clearTimeout(bb._t);bb._t=setTimeout(()=>bb.classList.remove('on'),1800)}
   else if(d.stat!==undefined){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');const[x,y]=center(b);bits(x,y,12,70);SFX.click()}
   else if(b.id==='logo'){b.classList.add('rgb');setTimeout(()=>b.classList.remove('rgb'),400);exitToPC()}
   else if(b.id==='rec'){interfere(true);toast('GRABANDO · CAM '+pad(VIEWS.indexOf(curV)+1))}
@@ -1155,15 +1178,12 @@ function startBoot(){$('.stage').style.animationPlayState='running';
   timers.push(setTimeout(type,500));
 }
 function enter(){
-  if(booting)return;booting=true;timers.forEach(clearTimeout);$('.stage').style.animationPlayState='paused';SFX.zoom();setTimeout(SFX.powerOn,1300);setTimeout(startHum,1600);
+  if(booting)return;booting=true;timers.forEach(clearTimeout);$('.stage').style.animationPlayState='paused';SFX.powerOn();setTimeout(startHum,700);
   const boot=$('#boot'),scene=$('#scene'),r=$('#bs').getBoundingClientRect();
   const done=()=>{boot.hidden=true;showApp(true)};
   if(RM){done();return}
-  const s=Math.max(innerWidth/r.width,innerHeight/r.height)*1.15,cx=r.left+r.width/2,cy=r.top+r.height/2;
-  const tx=innerWidth/2-s*cx,ty=innerHeight/2-s*cy;
-  scene.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${innerWidth/2-1.4*cx}px,${innerHeight/2-1.4*cy}px) scale(1.4)`,offset:.35},{transform:`translate(${tx}px,${ty}px) scale(${s})`}],{duration:1500,easing:'cubic-bezier(.7,0,.25,1)',fill:'forwards'});
-  $('#flash').animate([{opacity:0},{opacity:0,offset:.75},{opacity:1,offset:.92},{opacity:0}],{duration:1700}).onfinish=done;
-  setTimeout(()=>staticBurst(600),1250);
+  boot.animate([{opacity:1,filter:'brightness(1)'},{opacity:1,filter:'brightness(1.6)',offset:.4},{opacity:0,filter:'brightness(2.2)'}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>{boot.getAnimations().forEach(a=>a.cancel());done();
+    $('#app').animate([{transform:'scale(1,.004)',filter:'brightness(6)',opacity:1},{transform:'scale(1,1)',filter:'brightness(1.8)',offset:.55},{transform:'none',filter:'none'}],{duration:620,easing:'cubic-bezier(.2,.8,.2,1)'})};
 }
 /* Salir del monitor: la pantalla se apaga y la cámara se aleja hasta ver el PC */
 let exiting=false;
@@ -1173,13 +1193,11 @@ function exitToPC(){
   const show=()=>{$('.stage').style.animationPlayState='paused';app.hidden=true;$('#fab').hidden=true;boot.hidden=false;boot.style.opacity=1;scene.getAnimations().forEach(a=>a.cancel());scene.style.transform='';
     timers.forEach(clearTimeout);timers=[];$('#btext').textContent=BOOT.slice(0,-1).join('\n')+'\nSESIÓN EN PAUSA · LOBO VIGILANDO';ready=true;booting=false;$('#bs').classList.add('ready');
     if(RM){exiting=false;return}
-    const r=$('#bs').getBoundingClientRect(),s=Math.max(innerWidth/r.width,innerHeight/r.height)*1.15,cx=r.left+r.width/2,cy=r.top+r.height/2;
-    scene.animate([{transform:`translate(${innerWidth/2-s*cx}px,${innerHeight/2-s*cy}px) scale(${s})`},{transform:'translate(0,0) scale(1)'}],{duration:1400,easing:'cubic-bezier(.6,0,.2,1)'}).onfinish=()=>{exiting=false;$('.stage').style.animationPlayState='running'};
+    boot.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'}).onfinish=()=>{exiting=false;$('.stage').style.animationPlayState='running'};
     staticBurst(300)};
-  SFX.powerOff();stopHum();setTimeout(SFX.zoomOut,400);
+  SFX.powerOff();stopHum();
   if(RM){show();return}
-  interfere(true,'DESCONECTANDO…');
-  app.animate([{transform:'none',filter:'none'},{transform:'scale(1,.006)',filter:'brightness(5)',offset:.7},{transform:'scale(0,.006)',filter:'brightness(8)'}],{duration:450,easing:'ease-in'}).onfinish=show;
+    app.animate([{transform:'none',filter:'none'},{transform:'scale(1,.006)',filter:'brightness(5)',offset:.7},{transform:'scale(0,.006)',filter:'brightness(8)'}],{duration:450,easing:'ease-in'}).onfinish=show;
 }
 function showApp(anim){const app=$('#app');app.hidden=false;$('#fab').hidden=false;if(anim){app.classList.remove('on');void app.offsetWidth;app.classList.add('on')}ss.set('saico-boot','1');curV='';route();startHum();window.saicoAfterShow?.()}
 $('#boot').addEventListener('click',e=>{if(window.saicoDragged)return;if(e.target.id==='skip'){e.stopPropagation();timers.forEach(clearTimeout);SFX.powerOn();$('#boot').hidden=true;showApp(true);return}if(ready||e.target.closest('#bs'))enter();else{timers.forEach(clearTimeout);$('#btext').textContent=BOOT.join('\n');ready=true;$('#bs').classList.add('ready')}});
@@ -1191,6 +1209,142 @@ if(standalone||ss.get('saico-boot')||location.hash==='#nueva'){$('#boot').hidden
 
 /* App instalable (funciona al publicarla en GitHub Pages) */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent')){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('saico-upd')){sessionStorage.setItem('saico-upd','1');location.reload()}})}}catch(e){}
+window.saicoState=()=>S;
+window.saicoSetAvatar=(av,name)=>{S.avatar=av;S.name=name||'';save();renderHome();toast(av?'AVATAR GUARDADO':'VOLVISTE AL LOBO SAICO');SFX.ok();const[x,y]=center($('#wolf'));bits(x,y,18,110)};
+/* ---------- Avatar pixel: creador + foto a pixel ---------- */
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const N=32;
+const SKIN=[['#ffe0c7','#e8b896'],['#f5c9a0','#d9a273'],['#e0a878','#bf8456'],['#c38558','#9c6338'],['#8f5a35','#6b3f22'],['#5e3a22','#432714']];
+const HAIRC=['#1b1420','#3a2417','#7a4a24','#c98b3c','#f0d38a','#e8e6f2','#ff7a1a','#e0459b','#a855f7','#38d0ff'];
+const CLOTH=['#a855f7','#ff7a1a','#e0459b','#38d0ff','#3ef0a8','#24203a','#f2f0ff','#d1283c'];
+const EYES=['#2b1a10','#3d6fd6','#2f9e5c','#7a4a24','#a855f7'];
+const OPT={
+  gen:[['h','HOMBRE'],['m','MUJER']],
+  hair:[['corto','CORTO'],['largo','LARGO'],['rizado','RIZADO'],['coleta','COLETA'],['punk','PUNK'],['rapado','RAPADO'],['calvo','SIN PELO']],
+  beard:[['no','NO'],['barba','BARBA'],['bigote','BIGOTE']],
+  glasses:[['no','NO'],['saico','REDONDAS AZULES'],['cuadradas','CUADRADAS'],['sol','DE SOL']],
+  acc:[['no','NADA'],['gorra','GORRA'],['audif','AUDÍFONOS'],['arete','ARETE']],
+  top:[['buzo','BUZO'],['camiseta','CAMISETA'],['chaqueta','CHAQUETA']]
+};
+const DEF={gen:'h',skin:2,hair:'corto',hairC:1,eyes:0,beard:'no',glasses:'saico',acc:'no',top:'buzo',cloth:0};
+let cfg={...DEF},mode='make',photoImg=null,photoSize=36,photoStyle='nat',out=null;
+
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return'#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+
+function draw(c){
+  const g=c.getContext('2d');c.width=c.height=N;g.clearRect(0,0,N,N);
+  const P=(x,y,col,w=1,h=1)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  const [sk,skD]=SKIN[cfg.skin],hc=HAIRC[cfg.hairC],hcD=shade(hc,-.3),cl=CLOTH[cfg.cloth],clD=shade(cl,-.3),fem=cfg.gen==='m';
+  // pelo largo por detrás
+  if(cfg.hair==='largo'){P(8,8,hcD,16,15);P(7,10,hcD,1,12);P(24,10,hcD,1,12)}
+  if(cfg.hair==='coleta'){P(23,9,hc,3,3);P(24,12,hc,3,7);P(25,19,hcD,2,3)}
+  // torso
+  const sw=cfg.top==='camiseta'?0:1;
+  P(6,26,cl,20,6);P(5,28,cl,22,4);P(8,25,cl,16,1);
+  P(6,26,clD,1,6);P(25,26,clD,1,6);
+  if(cfg.top==='buzo'){P(12,25,clD,8,2);P(13,27,shade(cl,.25),1,3);P(18,27,shade(cl,.25),1,3)}
+  if(cfg.top==='chaqueta'){P(15,25,'#1b1420',2,7);P(13,25,shade(cl,.2),2,2);P(17,25,shade(cl,.2),2,2)}
+  if(cfg.top==='camiseta'){P(13,25,sk,6,2);P(14,27,sk,4,1)}
+  // cuello
+  P(13,22,skD,6,3);
+  // cabeza
+  P(10,7,sk,12,16);P(9,9,sk,14,12);P(11,22,sk,10,1);
+  P(9,20,skD,1,1);P(22,20,skD,1,1);P(10,21,skD,1,1);P(21,21,skD,1,1);
+  // orejas
+  P(8,13,sk,1,4);P(23,13,sk,1,4);P(8,14,skD,1,2);P(23,14,skD,1,2);
+  // ojos
+  const ey=EYES[cfg.eyes];
+  [[12,14],[18,14]].forEach(([x,y])=>{P(x,y,'#ffffff',2,2);P(x+(x<16?1:0),y,ey,1,2);P(x+(x<16?1:0),y,'#000',1,1)});
+  if(fem){P(11,13,'#1b1420',1,1);P(20,13,'#1b1420',1,1);P(11,17,'#ff8fb1',2,1);P(19,17,'#ff8fb1',2,1)}
+  // cejas
+  P(12,12,hcD,2,1);P(18,12,hcD,2,1);
+  // nariz y boca
+  P(15,16,skD,2,1);P(16,17,skD,1,1);
+  P(14,19,fem?'#c2405f':shade(skD,-.2),4,1);P(13,18,shade(skD,-.2),1,1);P(18,18,shade(skD,-.2),1,1);
+  // barba
+  if(cfg.beard==='barba'){P(10,18,hc,2,3);P(20,18,hc,2,3);P(11,21,hc,10,2);P(12,20,hc,2,1);P(18,20,hc,2,1);P(14,20,hcD,4,1)}
+  if(cfg.beard==='bigote'){P(13,18,hc,6,1);P(12,19,hc,1,1);P(19,19,hc,1,1)}
+  // pelo arriba
+  const H={
+    corto:()=>{P(9,5,hc,14,4);P(10,4,hc,12,1);P(8,7,hc,2,6);P(22,7,hc,2,6);P(10,9,hc,5,1);P(17,9,hc,3,1);P(11,4,shade(hc,.25),4,1)},
+    largo:()=>{P(9,5,hc,14,4);P(10,4,hc,12,1);P(8,7,hc,2,14);P(22,7,hc,2,14);P(10,9,hc,4,2);P(18,9,hc,4,1);P(12,4,shade(hc,.25),5,1)},
+    rizado:()=>{for(let x=8;x<24;x+=2)for(let y=3;y<9;y+=2)P(x+(y%4?1:0),y,(x+y)%4?hc:hcD,2,2);P(8,9,hc,2,4);P(22,9,hc,2,4)},
+    coleta:()=>{P(9,5,hc,14,4);P(10,4,hc,12,1);P(8,7,hc,2,5);P(22,7,hc,2,5);P(11,9,hc,9,1);P(22,8,'#ff7a1a',2,2)},
+    punk:()=>{P(14,1,hc,4,8);P(15,0,hc,2,1);P(9,7,hcD,5,1);P(18,7,hcD,5,1);P(15,1,shade(hc,.3),1,6)},
+    rapado:()=>{P(9,6,hcD,14,2);P(10,5,hcD,12,1);P(8,8,hcD,2,4);P(22,8,hcD,2,4)},
+    calvo:()=>{P(13,8,shade(sk,.3),3,1)}
+  };H[cfg.hair]();
+  // accesorios
+  if(cfg.acc==='gorra'){P(9,3,cl,14,5);P(10,2,cl,12,1);P(4,7,clD,8,2);P(15,4,shade(cl,.3),2,2)}
+  if(cfg.acc==='audif'){P(9,3,'#1b1420',14,1);P(8,4,'#1b1420',1,4);P(23,4,'#1b1420',1,4);P(6,12,'#1b1420',3,6);P(23,12,'#1b1420',3,6);P(6,13,'#ff7a1a',1,4);P(25,13,'#a855f7',1,4)}
+  if(cfg.acc==='arete'){P(8,17,'#ffd34d',1,2)}
+  // gafas
+  const GL={
+    saico:()=>{['#1b1420'].forEach(f=>{P(11,13,f,4,1);P(11,16,f,4,1);P(10,14,f,1,2);P(15,14,f,1,2);P(17,13,f,4,1);P(17,16,f,4,1);P(16,14,f,1,2);P(21,14,f,1,2);P(15,14,f,2,1)});
+      P(11,14,'rgba(56,208,255,.55)',4,2);P(17,14,'rgba(56,208,255,.55)',4,2);P(11,14,'#bff4ff',1,1);P(17,14,'#bff4ff',1,1)},
+    cuadradas:()=>{const f='#2a2340';P(10,13,f,6,1);P(10,16,f,6,1);P(10,14,f,1,2);P(15,14,f,1,2);P(16,13,f,6,1);P(16,16,f,6,1);P(21,14,f,1,2);P(9,14,f,1,1);P(22,14,f,1,1)},
+    sol:()=>{const f='#111';P(10,13,f,6,4);P(16,13,f,6,4);P(9,13,f,1,1);P(22,13,f,1,1);P(11,14,'#a855f7',2,1);P(17,14,'#ff7a1a',2,1)}
+  };if(GL[cfg.glasses])GL[cfg.glasses]();
+  outline(g);
+}
+function outline(g){const d=g.getImageData(0,0,N,N),a=d.data,o=new Uint8ClampedArray(a);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;if(a[i+3])continue;
+    if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const X=x+dx,Y=y+dy;return X>=0&&Y>=0&&X<N&&Y<N&&a[(Y*N+X)*4+3]>200})){o[i]=18;o[i+1]=10;o[i+2]=34;o[i+3]=255}}
+  g.putImageData(new ImageData(o,N,N),0,0)}
+
+/* foto -> pixel art */
+function pixelPhoto(c){
+  const s=photoSize,g=c.getContext('2d');c.width=c.height=s;if(!photoImg)return;
+  const w=photoImg.naturalWidth,h=photoImg.naturalHeight,m=Math.min(w,h),sx=(w-m)/2,sy=Math.max(0,(h-m)/2-m*.06);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(photoImg,sx,sy,m,m,0,0,s,s);
+  const d=g.getImageData(0,0,s,s),a=d.data,px=[];
+  for(let i=0;i<a.length;i+=4){let r=a[i],gg=a[i+1],b=a[i+2];r=Math.min(255,(r-128)*1.18+128);gg=Math.min(255,(gg-128)*1.18+128);b=Math.min(255,(b-128)*1.18+128);px.push([Math.max(0,r),Math.max(0,gg),Math.max(0,b)])}
+  // k-means 12 colores
+  const K=photoStyle==='saico'?8:12;let C=[];for(let k=0;k<K;k++)C.push(px[Math.floor(k*px.length/K+px.length/(2*K))].slice());
+  const lab=new Array(px.length).fill(0);
+  for(let it=0;it<8;it++){px.forEach((p,i)=>{let bi=0,bd=1e9;C.forEach((c,k)=>{const dd=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(dd<bd){bd=dd;bi=k}});lab[i]=bi});
+    const S=C.map(()=>[0,0,0,0]);px.forEach((p,i)=>{const t=S[lab[i]];t[0]+=p[0];t[1]+=p[1];t[2]+=p[2];t[3]++});C=S.map((t,k)=>t[3]?[t[0]/t[3],t[1]/t[3],t[2]/t[3]]:C[k])}
+  const NEON=[[16,8,34],[60,24,110],[168,85,247],[224,69,155],[255,122,26],[255,200,140],[255,240,230],[56,208,255]];
+  const mapC=c=>{if(photoStyle!=='saico')return c;const l=(c[0]*.3+c[1]*.59+c[2]*.11)/255;const idx=[0,1,2,3,4,5,6];return NEON[idx[Math.min(6,Math.floor(l*7))]]};
+  px.forEach((p,i)=>{const c=mapC(C[lab[i]]);a[i*4]=c[0];a[i*4+1]=c[1];a[i*4+2]=c[2];a[i*4+3]=255});
+  // marco redondeado de las esquinas
+  for(let y=0;y<s;y++)for(let x=0;x<s;x++){const dx=Math.min(x,s-1-x),dy=Math.min(y,s-1-y);if(dx+dy<2)a[(y*s+x)*4+3]=0}
+  g.putImageData(d,0,0)}
+
+function render(){const c=$('#avCv');if(mode==='photo')pixelPhoto(c);else draw(c);out=c.toDataURL('image/png')}
+function chips(key,list,cur){return`<div class="avrow"><span>${{gen:'GÉNERO',hair:'PELO',beard:'BARBA',glasses:'GAFAS',acc:'ACCESORIO',top:'ROPA'}[key]}</span><div class="chips">${list.map(([v,l])=>`<button type="button" data-av="${key}" data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div></div>`}
+function sw(key,cols,cur,label){return`<div class="avrow"><span>${label}</span><div class="swl">${cols.map((c,i)=>`<button type="button" data-av="${key}" data-v="${i}" class="${+cur===i?'on':''}" style="background:${Array.isArray(c)?c[0]:c}" aria-label="${label} ${i+1}"></button>`).join('')}</div></div>`}
+function panel(){
+  const p=$('#avPanel');$$('#avTabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  if(mode==='make')p.innerHTML=chips('gen',OPT.gen,cfg.gen)+sw('skin',SKIN,cfg.skin,'PIEL')+chips('hair',OPT.hair,cfg.hair)+sw('hairC',HAIRC,cfg.hairC,'COLOR DE PELO')+sw('eyes',EYES,cfg.eyes,'OJOS')+chips('glasses',OPT.glasses,cfg.glasses)+(cfg.gen==='h'?chips('beard',OPT.beard,cfg.beard):'')+chips('acc',OPT.acc,cfg.acc)+chips('top',OPT.top,cfg.top)+sw('cloth',CLOTH,cfg.cloth,'COLOR DE ROPA');
+  else if(mode==='photo')p.innerHTML=`<label class="avup"><input type="file" accept="image/*" id="avFile"><b>📷 ${photoImg?'CAMBIAR FOTO':'SUBIR UNA FOTO'}</b><small>Funciona mejor una foto de frente, con la cara centrada.</small></label>
+    <div class="avrow"><span>DETALLE</span><div class="chips">${[[24,'RETRO'],[36,'MEDIO'],[48,'ALTO']].map(([v,l])=>`<button type="button" data-ph="size" data-v="${v}" class="${photoSize===v?'on':''}">${l}</button>`).join('')}</div></div>
+    <div class="avrow"><span>COLORES</span><div class="chips"><button type="button" data-ph="style" data-v="nat" class="${photoStyle==='nat'?'on':''}">NATURAL</button><button type="button" data-ph="style" data-v="saico" class="${photoStyle==='saico'?'on':''}">NEÓN SAICO</button></div></div>`;
+  else p.innerHTML='<p class="avnote">Vuelve al lobo Saico original del organizador.</p>';
+  if(mode==='wolf'){$('#avCv').hidden=true;$('#avWolf').hidden=false}else{$('#avCv').hidden=false;$('#avWolf').hidden=true;render()}
+  $('#avRnd').hidden=mode!=='make';
+}
+function open(){const S=window.saicoState();const a=S.avatar||{};mode=a.mode||'make';cfg={...DEF,...(a.cfg||{})};$('#avName').value=S.name||'';photoImg=null;
+  if(a.mode==='photo'&&a.img){mode='photo';const im=new Image();im.onload=()=>{photoImg=im;panel()};im.src=a.src||a.img}
+  panel();$('#avDlg').showModal()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-av]');if(b){const k=b.dataset.av,v=b.dataset.v;cfg[k]=/skin|hairC|eyes|cloth/.test(k)?+v:v;if(k==='gen'){cfg.hair=v==='m'?'largo':'corto';cfg.beard='no'}panel();return}
+  const ph=e.target.closest('[data-ph]');if(ph){if(ph.dataset.ph==='size')photoSize=+ph.dataset.v;else photoStyle=ph.dataset.v;panel();return}
+  const t=e.target.closest('#avTabs button');if(t){mode=t.dataset.m;panel()}
+});
+document.addEventListener('change',e=>{if(e.target.id!=='avFile')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  // guardamos una copia pequeña de la foto para poder reajustarla luego
+  const c=document.createElement('canvas'),m=Math.min(im.naturalWidth,im.naturalHeight),k=Math.min(1,256/m);c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const small=new Image();small.onload=()=>{photoImg=small;panel()};small.src=c.toDataURL('image/jpeg',.8)};im.src=r.result};r.readAsDataURL(f)});
+$('#avRnd').onclick=()=>{const pick=a=>a[Math.random()*a.length|0];cfg.gen=pick(['h','m']);cfg.skin=Math.random()*SKIN.length|0;cfg.hair=pick(OPT.hair)[0];cfg.hairC=Math.random()*HAIRC.length|0;cfg.eyes=Math.random()*EYES.length|0;cfg.glasses=pick(OPT.glasses)[0];cfg.acc=pick(OPT.acc)[0];cfg.top=pick(OPT.top)[0];cfg.cloth=Math.random()*CLOTH.length|0;cfg.beard=cfg.gen==='h'?pick(OPT.beard)[0]:'no';panel()};
+$('#avSave').onclick=()=>{if(mode==='photo'&&!photoImg){$('#avFile')?.click();return}
+  const av=mode==='wolf'?null:{mode,cfg,img:out,src:mode==='photo'?photoImg.src:undefined};
+  window.saicoSetAvatar(av,$('#avName').value.trim());$('#avDlg').close()};
+window.saicoAvatarOpen=open;
+})();
+
+
 }
 </script>
 </body>
