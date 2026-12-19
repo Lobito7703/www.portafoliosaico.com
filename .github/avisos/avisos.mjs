@@ -1,6 +1,6 @@
 // Revisa el Organizador Saico de cada cuenta y envía avisos al celular (Web Push).
 // Corre cada ~10 minutos en GitHub Actions. Necesita el secreto FIREBASE_SA (llave de cuenta de servicio de Firebase).
-import admin from 'firebase-admin';
+import { Firestore, FieldValue } from '@google-cloud/firestore';
 import webpush from 'web-push';
 
 const APP = 'https://lobito7703.github.io/www.portafoliosaico.com/organizador/';
@@ -8,11 +8,11 @@ const TZ_OFF = 5; // Bogotá = UTC-5, sin horario de verano
 const CATCHUP = 3 * 3600e3; // si GitHub se atrasa, aún envía avisos de hasta 3 h atrás
 const DEF = { agenda: true, tareas: true, pagos: true, ingresos: true, resumen: true };
 
-if (process.env.FIREBASE_SA) admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
-else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: 'organizador-saico' });
+let db;
+if (process.env.FIREBASE_SA) { const k = JSON.parse(process.env.FIREBASE_SA); db = new Firestore({ projectId: k.project_id, credentials: { client_email: k.client_email, private_key: k.private_key } }); }
+else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) db = new Firestore({ projectId: 'organizador-saico' });
 else { console.log('Sin acceso a Google todavía: los avisos quedan en pausa.'); process.exit(0); }
-const db = admin.firestore();
-const FV = admin.firestore.FieldValue;
+const FV = FieldValue;
 
 // --- llaves VAPID: se crean una sola vez y quedan guardadas donde solo el servidor las lee ---
 const vRef = db.doc('sistema/vapid');
