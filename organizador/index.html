@@ -1072,7 +1072,7 @@ const FORMS={
   deu:{t:'NUEVA DEUDA',f:[['name','Nombre','text'],['total','Valor total (COP)','number'],['paid','Ya pagado (COP)','number'],['quota','Cuota mensual (COP)','number'],['day','Día de pago (1 a 31)','number']],save:v=>S.debts.push({id:uid(),name:v.name,total:+v.total,paid:+v.paid||0,quota:+v.quota,day:+v.day}),ok:'DEUDA REGISTRADA'}
 };
 let cur=null;
-function open(k,extra){cur=extra||FORMS[k];$('#dlgT').textContent=cur.t;const defDate=ym(fM)===TM?T:ym(fM)+'-01';
+function openForm(k,extra){cur=extra||FORMS[k];$('#dlgT').textContent=cur.t;const defDate=ym(fM)===TM?T:ym(fM)+'-01';
   $('#dlgF').innerHTML=cur.f.map(([n,l,t])=>`<label>${l}<input name="${n}" type="${t}" ${t==='number'?'min="0" inputmode="numeric"':''} ${n==='day'?'max="31" min="1"':''} ${n==='paid'?'':'required'} ${t==='date'?`value="${defDate}"`:''}></label>`).join('');
   $('#dlg').showModal();SFX.open();setTimeout(()=>$('#dlgF input')?.focus(),40)}
 $('#dForm').addEventListener('submit',e=>{e.preventDefault();cur.save(Object.fromEntries(new FormData(e.target)));save();$('#dlg').close();render();toast(cur.ok);(cur===FORMS.ing||cur.ok==='ABONO REGISTRADO'?SFX.coin:cur===FORMS.gas?SFX.spend:SFX.ok)();bits(innerWidth/2,innerHeight-80,16,90)});
@@ -1103,7 +1103,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='logo'){b.classList.add('rgb');setTimeout(()=>b.classList.remove('rgb'),400);exitToPC()}
   else if(b.id==='rec'){interfere(true);toast('GRABANDO · CAM '+pad(VIEWS.indexOf(curV)+1))}
   else if(d.quick)openQA(d.quick);
-  else if(d.add&&FORMS[d.add])open(d.add);
+  else if(d.add&&FORMS[d.add])openForm(d.add);
   else if(d.day){sel=d.day;const x=parse(sel);SFX.key();if(x.getMonth()!==calM.getMonth()){calM=new Date(x.getFullYear(),x.getMonth(),1);renderCal(true)}else{$$('.day').forEach(c=>c.classList.toggle('sel',c.dataset.day===sel));renderDay()}}
   else if(d.togEv){const x=S.events.find(i=>i.id===d.togEv);x.done=!x.done;done(b,x.done);if(x.done)toast('¡UNO MENOS!')}
   else if(d.togTd){const x=S.todos.find(i=>i.id===d.togTd);x.done=!x.done;done(b,x.done);if(x.done){const left=S.todos.filter(t=>t.prio==='hoy'&&!t.done).length;toast(x.prio==='hoy'&&!left?'¡TERMINASTE LO DE HOY!':'¡TAREA HECHA!')}}
@@ -1113,7 +1113,7 @@ document.addEventListener('click',e=>{
   else if(d.inc){const[id,k]=d.inc.split(':'),m=ym(fM),x=S.incomeFixed.find(i=>i.id===id);x.st=x.st||{};const cur=x.st[m]&&x.st[m].s;
     if(cur===k)delete x.st[m];else x.st[m]={s:k,d:k==='ok'?(m===TM?T:m+'-'+pad(Math.min(x.day||1,28))):''};
     const[cx,cy]=center(b);if(x.st[m]&&k==='ok'){bits(cx,cy,14,70);SFX.coin();toast('✓ '+up(x.name)+' RECIBIDO')}else if(x.st[m]){SFX.spend();toast('✗ NO SE RECIBIÓ · SE DESCONTÓ DEL ESTIMADO')}else SFX.click();save();render()}
-  else if(d.abono){const x=S.debts.find(i=>i.id===d.abono);open(null,{t:'ABONO · '+up(x.name),f:[['v','Valor del abono (COP)','number']],save:v=>{x.paid=Math.min(x.total,x.paid+(+v.v||0))},ok:'ABONO REGISTRADO'});$('#dlgF input').value=x.quota}
+  else if(d.abono){const x=S.debts.find(i=>i.id===d.abono);openForm(null,{t:'ABONO · '+up(x.name),f:[['v','Valor del abono (COP)','number']],save:v=>{x.paid=Math.min(x.total,x.paid+(+v.v||0))},ok:'ABONO REGISTRADO'});$('#dlgF input').value=x.quota}
 });
 function done(b,on){if(on){const[x,y]=center(b);bits(x,y,16,80);SFX.ok()}save();render()}
 $('#lego').onclick=e=>{const el=e.currentTarget;el.animate([{transform:'none'},{transform:'translateY(-30px) rotate(-12deg)'},{transform:'none'}],{duration:500,easing:'cubic-bezier(.3,1.6,.5,1)'});const[x,y]=center(el);bits(x,y,14,90);toast('¡ESE ES MI DINERO!');SFX.coin()};
@@ -1124,7 +1124,7 @@ $('#hoyBtn').onclick=()=>{calM=new Date(today.getFullYear(),today.getMonth(),1);
 $('#fprev').onclick=()=>{fM=new Date(fM.getFullYear(),fM.getMonth()-1,1);renderFin()};
 $('#fnext').onclick=()=>{fM=new Date(fM.getFullYear(),fM.getMonth()+1,1);renderFin()};
 $('#ftabs').onclick=e=>{const b=e.target.closest('button');if(b){fTab=b.dataset.f;renderFin()}};
-$('#fAdd').onclick=()=>open(fTab);
+$('#fAdd').onclick=()=>openForm(fTab);
 document.addEventListener('change',e=>{const t=e.target.closest('[data-recd]');if(!t||!canEdit())return;const x=S.incomeFixed.find(i=>i.id===t.dataset.recd),m=ym(fM);if(x&&x.st&&x.st[m]){x.st[m].d=t.value;save();toast('FECHA DE PAGO GUARDADA')}});
 $('#fab').onclick=()=>openQA('todo');
 const sndBtn=$('#snd');sndBtn.classList.toggle('off',MUTE);
