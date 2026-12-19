@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/avisos/**', '.github/workflows/saico-avisos.yml']
 permissions:
   contents: write
   id-token: write
