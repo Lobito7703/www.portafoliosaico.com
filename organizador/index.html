@@ -53,7 +53,7 @@ img.px{image-rendering:pixelated}
 .fanblur{border-radius:50%;background:repeating-conic-gradient(rgba(230,224,210,.55) 0 30deg,transparent 30deg 90deg);filter:blur(3px);mix-blend-mode:screen;animation:spin .28s linear infinite}
 .fanblur.fast{animation-duration:.07s}
 .stage>.fanblur,.stage>.st,.stage>.beam,.stage>.led,.stage>.glow,.stage>.steam,.stage>.tank,.stage>.air{z-index:3}
-#bs{z-index:4}
+#bs{z-index:4}.stage>.band{position:absolute;z-index:5;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* estática en los monitores pequeños */
 .st{image-rendering:pixelated;mix-blend-mode:screen;opacity:.6;border-radius:8%/10%}
@@ -108,11 +108,11 @@ img.px{image-rendering:pixelated}
 .fanblur{opacity:1!important}
 
 /* pantalla real del monitor */
-#bs{position:absolute;left:39.32%;top:35.5%;width:17.97%;height:27%;clip-path:polygon(100% 0,17% 0,13% 6%,9.5% 14%,6.5% 22%,4% 30%,1.5% 38%,0 43%,0 100%,100% 100%);border-radius:0 3% 4% 4%;overflow:hidden;background:radial-gradient(#170a33,#050209 80%);box-shadow:inset 0 0 3cqw rgba(0,0,0,.95),0 0 3cqw rgba(168,85,247,.28);color:#ffb57a;font:400 .78cqw/1.12 var(--vt);padding:1.5cqw 1cqw .8cqw 2.7cqw;pointer-events:auto}
+#bs{position:absolute;left:39.32%;top:35.5%;width:17.97%;height:27%;border-radius:0 3% 4% 4%;overflow:hidden;background:radial-gradient(#170a33,#050209 80%);box-shadow:inset 0 0 3cqw rgba(0,0,0,.95),0 0 3cqw rgba(168,85,247,.28);color:#ffb57a;font:400 .78cqw/1.12 var(--vt);padding:1.5cqw 1cqw .8cqw 1.4cqw;pointer-events:auto}
 #bs::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px),radial-gradient(transparent 50%,rgba(0,0,0,.6));pointer-events:none}
 #bs pre{margin:0;font:inherit;white-space:pre-wrap;text-shadow:0 0 6px rgba(255,122,26,.75)}
 #bs .bw{position:absolute;right:5%;bottom:7%;width:22%;animation:float 2.6s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(168,85,247,.8))}
-#bs .press{position:absolute;left:15%;bottom:6%;color:#fff;animation:blink 1s steps(1) infinite;opacity:0}
+#bs .press{position:absolute;left:5%;bottom:6%;color:#fff;animation:blink 1s steps(1) infinite;opacity:0}
 #bs.ready .press{opacity:1}
 .bscan{position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(120% 95% at 50% 50%,transparent 55%,rgba(0,0,0,.8))}
 #boot~.fx,#boot~#grain{z-index:101}
@@ -152,6 +152,7 @@ img.px{image-rendering:pixelated}
   <div class="fanblur vfx" style="left:52.6%;top:8%;width:5%;height:10%"></div>
   <div class="tank" style="left:21.6%;top:62%;width:13%;height:15%"></div>
   <div id="bs"><pre id="btext"></pre><img class="px bw" src="img/px-cabeza.png" alt=""><div class="press">&gt; TOCA PARA ENTRAR_</div></div>
+  <img class="band" src="img/bandana.png" alt="" aria-hidden="true" style="left:35.417%;top:31%;width:8.333%;height:19%">
  </div></div>
  <div class="bscan"></div>
  <div class="flash" id="flash"></div>
@@ -228,7 +229,7 @@ img.px{image-rendering:pixelated}
 .sw{position:relative;width:52px;height:30px;flex:none;appearance:none;-webkit-appearance:none;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid var(--line);transition:.2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:.2s var(--ease)}.sw:checked{background:linear-gradient(90deg,var(--or),var(--mo));border-color:transparent}.sw:checked::after{left:25px;background:#fff}
 .nst{border-radius:12px;padding:12px 14px;margin:6px 0 4px;font:400 18px/1.25 var(--vt);border:1px solid var(--line);background:rgba(0,0,0,.25)}.nst.ok{border-color:rgba(62,240,168,.5);color:var(--ok)}.nst.warn{border-color:rgba(255,140,60,.5);color:var(--or2)}
 .ntf .nacts{display:grid;gap:8px;margin-top:12px}.ntf .nacts .btn{width:100%;min-height:46px}
-.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}.qrow>*{min-width:0}.qdue{position:relative;display:block}.qdue span{position:absolute;left:12px;top:-8px;font:400 14px var(--vt);color:var(--or2);background:#140a26;padding:0 4px;z-index:1}.qdue input{width:100%;color-scheme:dark}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}.qrow>*{min-width:0}.qdate{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.35);color:var(--mut);font:700 10px var(--px);letter-spacing:.04em;padding:0 12px;transition:.2s}.qdate svg{width:18px;height:18px;flex:none}.qdate:hover{border-color:var(--mo);color:var(--ink)}.qdate.on{color:#fff;border-color:transparent;background:linear-gradient(#1a0f33,#1a0f33) padding-box,var(--grad) border-box}.qdate.on svg{color:var(--or2)}.qdate i{font-style:normal;margin-left:2px;opacity:.7;padding:4px}.qdhid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .due{display:inline-block;margin-top:3px;font:400 15px var(--vt);color:var(--or2)}.due.late{color:#ff8fa3}
 .snd{background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;display:grid;place-items:center;color:var(--or2);padding:0}.snd svg{width:22px;height:22px}.snd .x{display:none}.snd.off{color:var(--mut)}.snd.off .x{display:block}.snd.off .w{display:none}
 .clock{font:400 22px/1 var(--vt);color:var(--mut);margin-left:auto;white-space:nowrap}
@@ -482,7 +483,7 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
       <form class="quick" id="qForm">
         <input id="qText" placeholder="¿Qué hay por hacer? Ej: Enviar cotización" aria-label="Nueva tarea" autocomplete="off">
         <div class="qrow"><select id="qPrio" aria-label="Para cuándo"><option value="hoy">Hoy</option><option value="semana" selected>Esta semana</option><option value="luego">Algún día</option></select>
-        <label class="qdue"><span>⏰ Vence</span><input type="date" id="qDue" aria-label="Fecha límite (opcional)"></label></div>
+        <button type="button" class="qdate" id="qDueBtn" aria-label="Fecha límite (opcional)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="qDueTxt">SIN FECHA</span><i id="qDueX" hidden aria-label="Quitar fecha">✕</i></button><input type="date" id="qDue" class="qdhid" tabindex="-1" aria-hidden="true"></div>
         <button class="btn">AGREGAR</button>
       </form>
     </div>
@@ -925,7 +926,7 @@ $('#noteWolf').onclick=e=>{const el=e.currentTarget;wolfCam=!wolfCam;el.src=wolf
 
 /* ---------- sin sesión no se puede agregar ni editar ---------- */
 const canEdit=()=>!window.SAICO_FIREBASE||(window.saicoAuthed?.()??false);
-const GUARD='#qDue,#qaDue,[data-inc],[data-recd],[data-quick],[data-add],#fab,#fAdd,[data-tog-ev],[data-tog-td],[data-pay],[data-del],[data-abono],#reset,#demo,[data-npin],[data-ntodo],[data-ncol],#qForm button,#nForm button,#qText,#nText,#qPrio';
+const GUARD='#qDueBtn,#qaDue,[data-inc],[data-recd],[data-quick],[data-add],#fab,#fAdd,[data-tog-ev],[data-tog-td],[data-pay],[data-del],[data-abono],#reset,#demo,[data-npin],[data-ntodo],[data-ncol],#qForm button,#nForm button,#qText,#nText,#qPrio';
 document.addEventListener('click',e=>{const t=e.target.closest(GUARD);if(t&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
 document.addEventListener('focusin',e=>{const t=e.target;if((t.matches?.('#qText,#nText')||t.isContentEditable)&&!canEdit()){t.blur();window.saicoAsk?.()}},true);
 document.addEventListener('submit',e=>{if(['qForm','nForm','qaForm','dForm'].includes(e.target.id)&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
@@ -1097,7 +1098,10 @@ $('#fab').onclick=()=>openQA('todo');
 const sndBtn=$('#snd');sndBtn.classList.toggle('off',MUTE);
 sndBtn.onclick=()=>{MUTE=!MUTE;try{localStorage.setItem('saico-mute',MUTE?'1':'0')}catch(e){}sndBtn.classList.toggle('off',MUTE);if(MUTE)stopHum();else{startHum();SFX.ok()}toast(MUTE?'SONIDO APAGADO':'SONIDO ENCENDIDO')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHum();else if(!$('#app').hidden)startHum()});
-$('#qForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#qText').value.trim();if(!t)return;S.todos.push({id:uid(),text:t,prio:$('#qPrio').value,done:false,due:$('#qDue').value||''});$('#qText').value='';$('#qDue').value='';save();renderTodo();renderHome();toast('TAREA AGREGADA');SFX.ok()});
+function qDueSync(){const v=$('#qDue').value,b=$('#qDueBtn');b.classList.toggle('on',!!v);$('#qDueTxt').textContent=v?'VENCE '+nice(v):'SIN FECHA';$('#qDueX').hidden=!v}
+$('#qDueBtn').onclick=e=>{if(!canEdit()){window.saicoAsk?.();return}if(e.target.id==='qDueX'){$('#qDue').value='';qDueSync();SFX.click();return}const d=$('#qDue');try{d.showPicker()}catch(x){d.focus();d.click()}};
+$('#qDue').addEventListener('change',qDueSync);
+$('#qForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#qText').value.trim();if(!t)return;S.todos.push({id:uid(),text:t,prio:$('#qPrio').value,done:false,due:$('#qDue').value||''});$('#qText').value='';$('#qDue').value='';qDueSync();save();renderTodo();renderHome();toast('TAREA AGREGADA');SFX.ok()});
 $('#reset').onclick=()=>{S={events:[],todos:[],incomes:[],incomeFixed:[],expenses:[],fixed:[],debts:[],notes:[]};save();render(true)};
 $('#demo').onclick=()=>{S=demo();save();render(true)};
 $('#replay').onclick=()=>exitToPC();
