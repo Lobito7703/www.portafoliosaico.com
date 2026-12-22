@@ -505,8 +505,8 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
 .dotc.on{border-color:#fff;transform:scale(1.15)}
 .nsearch{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:rgba(0,0,0,.35);font-size:16px;width:min(260px,100%)}
 .nband>img{width:clamp(80px,9vw,120px);cursor:pointer}
-.notes{columns:3 260px;column-gap:16px}
-.note{break-inside:avoid;margin-bottom:16px;position:relative;padding:16px 16px 12px 20px;animation:up .45s var(--ease) both;animation-delay:calc(var(--i,0)*50ms)}
+.notes{display:flex;gap:16px;align-items:flex-start}.notes>.empty{flex:1}.ncol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:16px}
+.note{position:relative;padding:16px 16px 12px 20px;animation:up .45s var(--ease) both;animation-delay:calc(var(--i,0)*50ms)}
 .note::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 4px 4px 0;background:var(--c);box-shadow:0 0 14px var(--c)}
 .note .ntx{white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border-radius:6px;min-height:1.5em}
 .note .ntx:focus{background:rgba(255,255,255,.05);box-shadow:0 0 0 1px var(--c)}
@@ -929,11 +929,16 @@ const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);if(m<1)return'AHORA';if(m
 function renderNotes(){
   const list=S.notes.filter(n=>!nQ||n.text.toLowerCase().includes(nQ)).sort((a,b)=>(b.pin-a.pin)||(b.ts-a.ts));
   $('#nCount').textContent=pad(S.notes.length)+' NOTAS';
-  $('#notesGrid').innerHTML=list.map((n,i)=>`<div class="glass note ${n.pin?'pin':''}" style="--c:${NC[n.color]||NC.or};--i:${i}" data-note="${n.id}">${n.pin?'<span class="pinmark">◆ FIJADA</span>':''}<div class="ntx" contenteditable="${canEdit()?'true':'false'}" spellcheck="false" data-edit="${n.id}">${esc(n.text)}</div><small>${ago(n.ts)}</small><div class="nact"><button class="pinb" data-npin="${n.id}">${n.pin?'DESFIJAR':'FIJAR'}</button><button data-ntodo="${n.id}">→ TAREA</button><button data-ncol="${n.id}">COLOR</button><button data-del="notes:${n.id}" aria-label="Borrar nota">BORRAR</button></div></div>`).join('')||empty(nQ?'NADA COINCIDE CON LA BÚSQUEDA.':'SIN NOTAS. ESCRIBE LA PRIMERA ARRIBA.');
+  const cell=(n,i)=>`<div class="glass note ${n.pin?'pin':''}" style="--c:${NC[n.color]||NC.or};--i:${i}" data-note="${n.id}">${n.pin?'<span class="pinmark">◆ FIJADA</span>':''}<div class="ntx" contenteditable="${canEdit()?'true':'false'}" spellcheck="false" data-edit="${n.id}">${esc(n.text)}</div><small>${ago(n.ts)}</small><div class="nact"><button class="pinb" data-npin="${n.id}">${n.pin?'DESFIJAR':'FIJAR'}</button><button data-ntodo="${n.id}">→ TAREA</button><button data-ncol="${n.id}">COLOR</button><button data-del="notes:${n.id}" aria-label="Borrar nota">BORRAR</button></div></div>`;
+  const g=$('#notesGrid'),cw=g.clientWidth||900,nc=Math.max(1,Math.min(3,Math.floor((cw+16)/276)));
+  const cols=Array.from({length:nc},()=>({h:0,html:''}));
+  list.forEach((n,i)=>{const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html+=cell(n,i);c.h+=120+Math.ceil(n.text.length/34)*22+n.text.split('\n').length*12});
+  g.innerHTML=list.length?cols.map(c=>`<div class="ncol">${c.html}</div>`).join(''):empty(nQ?'NADA COINCIDE CON LA BÚSQUEDA.':'SIN NOTAS. ESCRIBE LA PRIMERA ARRIBA.');
 }
 $('#nColors').onclick=e=>{const b=e.target.closest('[data-nc]');if(!b)return;nColor=b.dataset.nc;$$('.dotc').forEach(x=>x.classList.toggle('on',x===b));SFX.key()};
 $('#nForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#nText').value.trim();if(!t)return;S.notes.unshift({id:uid(),text:t,color:nColor,pin:false,ts:Date.now()});$('#nText').value='';save();renderNotes();toast('NOTA GUARDADA');SFX.ok();const[x,y]=center($('#notesGrid'));bits(x,y-40,14,90)});
 $('#nText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#nForm').requestSubmit()});
+let nRW=0;addEventListener('resize',()=>{const g=$('#notesGrid'),w=g.clientWidth;if(w&&Math.abs(w-nRW)>40&&!document.activeElement?.isContentEditable){nRW=w;renderNotes()}});
 $('#nSearch').addEventListener('input',e=>{nQ=e.target.value.trim().toLowerCase();renderNotes()});
 $('#notesGrid').addEventListener('focusout',e=>{const el=e.target.closest('[data-edit]');if(!el)return;const n=S.notes.find(x=>x.id===el.dataset.edit);if(!n)return;const t=el.innerText.trim();if(t&&t!==n.text){n.text=t;n.ts=Date.now();save();toast('NOTA ACTUALIZADA')}else if(!t)el.textContent=n.text});
 $('#notesGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
