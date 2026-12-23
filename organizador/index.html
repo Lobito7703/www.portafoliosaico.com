@@ -509,13 +509,7 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
 .dotc{width:30px;height:30px;border-radius:8px;border:2px solid transparent;padding:0;transition:transform .2s var(--ease)}
 .dotc.on{border-color:#fff;transform:scale(1.15)}
 .nsearch{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:rgba(0,0,0,.35);font-size:16px;width:min(260px,100%)}
-.npad{position:relative;margin:10px 26px 0 0;width:clamp(140px,14vw,176px);aspect-ratio:96/88;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
-.npad img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.npad i{position:absolute;left:17%;height:3.4%;width:34%;background:#a855f7;transform-origin:0 50%;rotate:-6deg;animation:renglon 5s steps(8) infinite both}.npad i:nth-of-type(1){top:36%}.npad i:nth-of-type(2){top:49%;left:18%;width:29%;background:#ff7a1a;animation-name:renglon2}.npad i:nth-of-type(3){top:62%;left:19.5%;width:32%;background:#e0459b;animation-name:renglon3}
-.npad .mano{animation:escribe 5s steps(40) infinite both}
-@keyframes renglon{0%{transform:scaleX(0)}22%,94%{transform:none}100%{transform:scaleX(0)}}@keyframes renglon2{0%,28%{transform:scaleX(0)}50%,94%{transform:none}100%{transform:scaleX(0)}}@keyframes renglon3{0%,56%{transform:scaleX(0)}78%,94%{transform:none}100%{transform:scaleX(0)}}
-@keyframes escribe{0%{transform:translate(-5%,-37%)}5%{transform:translate(2%,-35%)}10%{transform:translate(9%,-40%)}16%{transform:translate(18%,-38%)}22%{transform:translate(28%,-42%)}28%{transform:translate(-4%,-24%)}34%{transform:translate(4%,-27%)}42%{transform:translate(13%,-25%)}50%{transform:translate(24%,-29%)}56%{transform:translate(-3%,-11%)}63%{transform:translate(7%,-14%)}70%{transform:translate(16%,-12%)}78%{transform:translate(28%,-16%)}86%,94%{transform:translate(30%,-8%)}100%{transform:translate(-5%,-37%)}}
-@media(prefers-reduced-motion:reduce){.npad i,.npad .mano{animation:none}.npad .mano{transform:translate(28%,-10%)}}
+.npad{margin:6px 14px 0 6px;width:clamp(104px,10vw,132px);aspect-ratio:52/76;padding:0;border:0;background:none;cursor:pointer;rotate:4deg;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));transition:rotate .2s var(--ease),transform .2s var(--ease)}.npad img{display:block;width:100%;height:100%;image-rendering:pixelated}.npad:active{transform:scale(.96)}@media(hover:hover) and (pointer:fine){.npad:hover{rotate:0deg}}
 .notes{display:flex;gap:16px;align-items:flex-start}.notes>.empty{flex:1}.ncol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:16px}
 .note{position:relative;padding:16px 16px 12px 20px;animation:up .45s var(--ease) both;animation-delay:calc(var(--i,0)*50ms)}
 .note::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 4px 4px 0;background:var(--c);box-shadow:0 0 14px var(--c)}
@@ -527,7 +521,7 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
 .nact button:hover{color:#fff;border-color:var(--c)}
 .note.pin .pinb{color:var(--c);border-color:var(--c)}
 .pinmark{position:absolute;right:12px;top:10px;font:400 15px var(--vt);color:var(--c)}
-@media(max-width:600px){.nband{grid-template-columns:minmax(0,1fr)}.nband{position:relative}.npad{position:absolute;margin:0;right:28px;top:20px;width:92px}.nband h2{padding-right:128px;min-height:68px}.nband .nform{margin-top:14px}}
+@media(max-width:600px){.nband{grid-template-columns:minmax(0,1fr)}.nband{position:relative}.npad{position:absolute;margin:0;right:24px;top:18px;width:66px}.nband h2{padding-right:92px;min-height:68px}.nband .nform{margin-top:14px}}
 </style>
 <section class="view" id="v-notas">
   <div class="glass nband an">
@@ -542,7 +536,7 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
         </div>
       </form>
     </div>
-    <button type="button" class="npad" id="noteWolf" aria-label="Escribir una nota"><img class="px" src="img/px-hoja.png" alt=""><i></i><i></i><i></i><img class="px mano" src="img/px-mano.png" alt=""></button>
+    <button type="button" class="npad" id="noteWolf" aria-label="Escribir una nota"><img class="px" src="img/px-nota.png" alt=""></button>
   </div>
   <div class="hd"><input class="nsearch" id="nSearch" placeholder="Buscar en las notas…" aria-label="Buscar notas"><span class="lbl" id="nCount"></span></div>
   <div class="notes" id="notesGrid"></div>
