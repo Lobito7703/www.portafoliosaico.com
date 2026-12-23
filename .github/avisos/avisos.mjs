@@ -68,10 +68,14 @@ function triggers(S, cfg, now) {
       }
       for (const x of S.debts || []) {
         const rest = (+x.total || 0) - (+x.paid || 0); if (rest <= 0) continue;
-        const d = dayOf(x.day); if (!inRange(d)) continue;
-        const q = Math.min(+x.quota || 0, rest);
-        add(`db|${x.id}|vispera|${d}`, at(addDays(d, -1), 9), '💳 Mañana: cuota de ' + x.name, money(q) + ' · te quedan ' + money(rest), '#finanzas');
-        add(`db|${x.id}|dia|${d}`, at(d, 9), '💳 Hoy: cuota de ' + x.name, money(q) + ' · regístrala con ABONAR', '#finanzas');
+        const cuota = +x.quota > 0; // sin cuota mensual = un solo pago en su fecha
+        if (!cuota && x.due && x.due.slice(0, 7) !== ym) continue;
+        const d = !cuota && x.due ? x.due : dayOf(x.day); if (!inRange(d)) continue;
+        const ya = (x.pays || []).filter(p => String(p.d).startsWith(ym)).reduce((a, p) => a + +p.v, 0);
+        const q = cuota ? Math.min(+x.quota - ya, rest) : rest; if (q <= 0) continue;
+        const que = cuota ? 'cuota de ' : 'pagas ';
+        add(`db|${x.id}|vispera|${d}`, at(addDays(d, -1), 9), '💳 Mañana: ' + que + x.name, money(q) + ' · te quedan ' + money(rest), '#finanzas');
+        add(`db|${x.id}|dia|${d}`, at(d, 9), '💳 Hoy: ' + que + x.name, money(q) + ' · regístrala con ABONAR', '#finanzas');
       }
     }
     if (cfg.ingresos) for (const i of S.incomeFixed || []) {
@@ -84,7 +88,7 @@ function triggers(S, cfg, now) {
   if (cfg.resumen) {
     const ev = (S.events || []).filter(e => !e.done && e.date === today).length;
     const td = (S.todos || []).filter(x => !x.done && (x.prio === 'hoy' || x.due === today)).length;
-    const pay = [...(S.fixed || []).filter(f => !(f.paid && f.paid[today.slice(0, 7)])), ...(S.debts || []).filter(x => (+x.total || 0) > (+x.paid || 0))]
+    const pay = [...(S.fixed || []).filter(f => !(f.paid && f.paid[today.slice(0, 7)])), ...(S.debts || []).filter(x => (+x.total || 0) > (+x.paid || 0) && (+x.quota > 0 ? (x.pays || []).filter(p => String(p.d).startsWith(today.slice(0, 7))).reduce((a, p) => a + +p.v, 0) < +x.quota : !x.due || x.due === today))]
       .filter(f => { const b = bogNow(now); return Math.min(+f.day || 1, daysIn(b.getUTCFullYear(), b.getUTCMonth() + 1)) === b.getUTCDate(); }).length;
     if (ev + td + pay) {
       const parts = [ev && `${ev} en agenda`, td && `${td} ${td === 1 ? 'tarea' : 'tareas'}`, pay && `${pay} ${pay === 1 ? 'pago' : 'pagos'}`].filter(Boolean);
