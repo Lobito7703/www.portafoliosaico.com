@@ -408,6 +408,26 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
 .meter{display:grid;gap:13px}
 .mrow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center}
 .mrow>span:first-child{font:400 19px var(--vt);color:var(--mut)}
+.fxform[hidden],#fxTotal[hidden]{display:none}
+.fxform{display:grid;grid-template-columns:minmax(0,1fr) 170px 120px auto;gap:10px;align-items:end;padding:6px 0 16px;border-bottom:1px dashed var(--line)}
+.fxform label{display:grid;gap:6px;font:400 17px/1.1 var(--vt);color:var(--mut)}
+.fxform input{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:rgba(0,0,0,.35);color:var(--ink);font-size:16px}
+.fxform .btn{min-height:46px}
+.item.fxi{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:6px 12px}
+.item.fxi .chk{width:34px;height:34px}
+.item.fxi.done .tx b{text-decoration:none;opacity:.75}
+.item.fxi .del{opacity:1}.item.fxi .amt{justify-self:end}
+.pst{border:1px solid rgba(255,140,60,.55);background:rgba(255,122,26,.1);color:var(--or2);border-radius:9px;min-height:38px;min-width:128px;padding:0 12px;font:400 18px/1 var(--vt);cursor:pointer;transition:background .2s,color .2s,transform .15s var(--ease)}
+.pst:active{transform:scale(.97)}.done .pst{border-color:rgba(62,240,168,.55);background:rgba(62,240,168,.12);color:var(--ok)}
+.fxtot{margin-top:8px;padding-top:18px;border-top:2px solid var(--line)}
+.fxtot .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.fxtot .top b{font:400 clamp(34px,5vw,46px)/1 var(--vt);color:var(--ink);font-variant-numeric:tabular-nums}
+.fxtot .dprog{height:12px;margin:14px 0}.fxtot .dprog i{background:var(--ok);animation:none}
+.fxtot .two{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.fxtot .two span{font:400 18px/1.2 var(--vt);color:var(--mut)}.fxtot .two b{font-weight:400;font-size:22px}
+@media(max-width:760px){.fxform{grid-template-columns:1fr 1fr}.fxform .n,.fxform .btn{grid-column:1/-1}
+.item.fxi{grid-template-columns:auto minmax(0,1fr) auto}.item.fxi .pst{grid-column:1/3;justify-self:start;grid-row:2}.item.fxi .xs{grid-column:3;grid-row:2}}
+.item.fxi .xs{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .faltan{font:400 17px/1.3 var(--vt);color:var(--mut);margin-top:6px}.faltan b{font-weight:400;color:var(--ink)}.faltan .neg{color:#ff8fa3}
 .dhint{font:400 15px/1.25 var(--vt);color:var(--mut)}.dsw{display:flex!important;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25)}.dsw b{display:block;font:400 19px var(--vt);color:var(--ink)}
 .abs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.abs span{display:inline-flex;align-items:center;gap:4px;font:400 16px/1 var(--vt);color:var(--blu);border:1px solid rgba(56,208,255,.35);border-radius:8px;padding-left:9px}.abs button{width:34px;height:34px;color:var(--mut);background:none;border:0;font:400 18px/1 var(--vt)}
@@ -460,7 +480,11 @@ main{max-width:1240px;margin:auto;padding:20px 20px 120px}
     </div>
   </div>
   <div class="ftabs" id="ftabs"><button data-f="ing" class="on">INGRESOS</button><button data-f="gas">GASTOS</button><button data-f="fij">FIJOS</button><button data-f="deu">DEUDAS</button></div>
-  <div class="glass an" style="--i:3"><div class="hd"><h2 id="fTitle"></h2><button class="btn" id="fAdd">+ AGREGAR</button></div><div id="fList"></div></div>
+  <div class="glass an" style="--i:3"><div class="hd"><h2 id="fTitle"></h2><button class="btn" id="fAdd">+ AGREGAR</button></div><form id="fxForm" class="fxform" hidden autocomplete="off">
+    <label class="n">¿Qué pagas cada mes?<input name="name" type="text" maxlength="60" placeholder="Ej: Arriendo" required></label>
+    <label>Valor (COP)<input name="amount" type="number" inputmode="numeric" min="1" placeholder="0" required></label>
+    <label>Día de pago<input name="day" type="number" inputmode="numeric" min="1" max="31" placeholder="1 a 31" required></label>
+    <button class="btn">+ AGREGAR</button></form><div id="fList"></div><div id="fxTotal" hidden></div></div>
 </section>
 
 <!-- CAM 04 · POR HACER -->
@@ -833,14 +857,15 @@ const nextDue=d=>{const c=dDay(TM,d);if(c>=T)return c;const n=new Date(today.get
 const dPaid=(x,m)=>x.pays.filter(p=>p.d.startsWith(m)).reduce((a,p)=>a+ +p.v,0);
 const dPend=(x,m)=>{const r=dRest(x);if(!r||m<TM)return 0;if(x.quota>0)return Math.min(r,Math.max(0,x.quota-dPaid(x,m)));const k=dDue(x).slice(0,7);return k===m||(k<TM&&m===TM)?r:0};
 const dOn=(x,s)=>dRest(x)>0&&(x.quota>0?dDay(s.slice(0,7),x.day)===s&&(s.slice(0,7)<TM||dPend(x,s.slice(0,7))>0):dDue(x)===s);
+const fAmt=(x,m)=>typeof x.paid[m]==="number"?x.paid[m]:+x.amount||0;
 function month(m){
   const flu=S.incomes.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+ +x.amount,0);
   const IF=S.incomeFixed||[],stOf=x=>(x.st&&x.st[m]&&x.st[m].s)||'';
   const fxAll=IF.reduce((a,x)=>a+ +x.amount,0),fxOk=IF.filter(x=>stOf(x)==='ok').reduce((a,x)=>a+ +x.amount,0),fxNo=IF.filter(x=>stOf(x)==='no').reduce((a,x)=>a+ +x.amount,0);
   const fxEst=fxAll-fxNo,ing=fxEst+flu;
   const gas=S.expenses.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+ +x.amount,0);
-  const fij=S.fixed.reduce((a,x)=>a+ +x.amount,0);
-  const fijPag=S.fixed.filter(x=>x.paid[m]).reduce((a,x)=>a+ +x.amount,0);
+  const fij=S.fixed.reduce((a,x)=>a+fAmt(x,m),0);
+  const fijPag=S.fixed.filter(x=>x.paid[m]).reduce((a,x)=>a+fAmt(x,m),0);
   const deu=S.debts.reduce((a,x)=>a+dPaid(x,m),0),deuPend=S.debts.reduce((a,x)=>a+dPend(x,m),0);
   const deuTot=S.debts.reduce((a,x)=>a+Math.max(0,x.total-x.paid),0);
   const sal=gas+fijPag+deu,pend=fij-fijPag+deuPend,bal=ing-sal;
@@ -919,13 +944,16 @@ function renderFin(){
   }
   if(fTab==='gas'){const arr=(fTab==='ing'?S.incomes:S.expenses).filter(x=>x.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
     h=arr.map((x,i)=>`<div class="item" style="--i:${i}"><div class="tx"><b>${esc(x.concept)}</b><small>${nice(x.date)}</small></div><span class="amt ${fTab==='ing'?'in':'out'}">${fTab==='ing'?'+':'−'}${money(x.amount)}</span><button class="del" data-del="${fTab==='ing'?'incomes':'expenses'}:${x.id}" aria-label="Borrar">×</button></div>`).join('')}
-  if(fTab==='fij')h=S.fixed.slice().sort((a,b)=>a.day-b.day).map((f,i)=>`<div class="item ${f.paid[m]?'done':''}" style="--i:${i}"><button class="chk" data-pay="${f.id}:${m}" aria-label="Marcar pagado">${f.paid[m]?'✓':''}</button><div class="tx"><b>${esc(f.name)}</b><small>DÍA ${esc(f.day)} · ${f.paid[m]?'PAGADO':'PENDIENTE'}</small></div><span class="amt">${money(f.amount)}</span><button class="del" data-del="fixed:${f.id}" aria-label="Borrar">×</button></div>`).join('');
+  const isF=fTab==='fij';$('#fxForm').hidden=!isF;$('#fAdd').hidden=isF;$('#fAdd').style.display=isF?'none':'';$('#fxTotal').hidden=!isF||!S.fixed.length;
+  if(isF){h=S.fixed.slice().sort((a,b)=>a.day-b.day).map((f,i)=>{const ok=!!f.paid[m];return `<div class="item fxi ${ok?'done':''}" style="--i:${i}"><button class="chk" data-pay="${f.id}:${m}" aria-label="${ok?'Marcar pendiente':'Marcar pagado'}: ${esc(f.name)}">${ok?'✓':''}</button><div class="tx"><b>${esc(f.name)}</b><small>CADA DÍA ${esc(f.day)}</small></div><span class="amt">${money(fAmt(f,m))}</span><button class="pst" data-pay="${f.id}:${m}" aria-pressed="${ok}">${ok?'✓ PAGADO':'PENDIENTE'}</button><div class="xs"><button class="addmini" data-efij="${f.id}">EDITAR</button><button class="del" data-del="fixed:${f.id}" aria-label="Borrar ${esc(f.name)}">×</button></div></div>`}).join('');
+    const n=S.fixed.length,k=S.fixed.filter(f=>f.paid[m]).length;
+    $('#fxTotal').innerHTML=`<div class="fxtot"><div class="top"><span class="lbl">TOTAL FIJOS DE ${up(MES[fM.getMonth()])}</span><b>${money(r.fij)}</b></div><div class="dprog"><i style="width:${r.fij?r.fijPag/r.fij*100:0}%"></i></div><div class="two"><span>Ya pagaste (${k} de ${n})<br><b style="color:var(--ok)">${money(r.fijPag)}</b></span><span>${k===n?'Todo pagado este mes':'Te falta por pagar'}<br><b style="color:var(--or2)">${money(r.fij-r.fijPag)}</b></span></div></div>`}
   if(fTab==='deu')h=S.debts.map((x,i)=>{const p=x.total?Math.min(100,x.paid/x.total*100):100,rest=dRest(x),ab=x.pays.filter(q=>q.d.startsWith(m)),viejo=x.prev===undefined?Math.max(0,x.paid-x.pays.reduce((a,q)=>a+ +q.v,0)):0;
     return `<div class="item deu ${rest?'':'done'}" style="--i:${i}"><div class="tx"><b>${esc(x.name)}</b><small>${rest?`DEBES ${money(rest)} DE ${money(x.total)}`:`✓ PAGADA · ${money(x.total)}`}</small>${rest?`<small style="display:block">${x.quota>0?`CUOTA ${money(x.quota)} · CADA DÍA ${esc(x.day)}`:`UN SOLO PAGO · ${nice(dDue(x))}`}</small>`:''}<div class="dprog"><i style="width:${p}%"></i></div>
     ${ab.length?`<div class="abs">${ab.map(q=>`<span>${nice(q.d)} −${money(q.v)}<button data-unab="${x.id}:${q.id}" aria-label="Quitar abono de ${money(q.v)}">×</button></span>`).join('')}</div>`:''}
     ${viejo&&m===TM?`<div class="dask">Ya tenías ${money(viejo)} abonados. ¿Los pagaste este mes?<div><button class="addmini" data-viejo="${x.id}:si">SÍ, DESCONTAR</button><button class="addmini" data-viejo="${x.id}:no">NO, FUE ANTES</button></div></div>`:''}</div>
     <div class="dacts">${rest?`<button class="btn g" data-abono="${x.id}" style="padding:8px 12px">ABONAR</button>`:''}<button class="addmini" data-edeu="${x.id}">EDITAR</button></div><button class="del" data-del="debts:${x.id}" aria-label="Borrar">×</button></div>`}).join('');
-  $('#fList').innerHTML=h||empty('AÚN NO HAY REGISTROS.');
+  $('#fList').innerHTML=h||empty(isF?'ANOTA ARRIBA TU PRIMER GASTO FIJO.':'AÚN NO HAY REGISTROS.');
 }
 
 /* ---------- CAM 04 ---------- */
@@ -970,7 +998,7 @@ $('#noteWolf').onclick=e=>{const[x,y]=center(e.currentTarget);bits(x,y,14,90);fo
 
 /* ---------- sin sesión no se puede agregar ni editar ---------- */
 const canEdit=()=>!window.SAICO_FIREBASE||(window.saicoAuthed?.()??false);
-const GUARD='#qDueBtn,#qaDue,[data-inc],[data-recd],[data-quick],[data-add],#fab,#fAdd,[data-tog-ev],[data-tog-td],[data-pay],[data-del],[data-abono],[data-unab],[data-viejo],[data-edeu],#reset,#demo,[data-npin],[data-ntodo],[data-ncol],#qForm button,#nForm button,#qText,#nText,#qPrio';
+const GUARD='#qDueBtn,#qaDue,[data-inc],[data-recd],[data-quick],[data-add],#fab,#fAdd,[data-tog-ev],[data-tog-td],[data-pay],[data-del],[data-abono],[data-unab],[data-viejo],[data-edeu],[data-efij],#fxForm button,#reset,#demo,[data-npin],[data-ntodo],[data-ncol],#qForm button,#nForm button,#qText,#nText,#qPrio';
 document.addEventListener('click',e=>{const t=e.target.closest(GUARD);if(t&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
 document.addEventListener('focusin',e=>{const t=e.target;if((t.matches?.('#qText,#nText')||t.isContentEditable)&&!canEdit()){t.blur();window.saicoAsk?.()}},true);
 document.addEventListener('submit',e=>{if(['qForm','nForm','qaForm','dForm'].includes(e.target.id)&&!canEdit()){e.preventDefault();e.stopImmediatePropagation();window.saicoAsk?.()}},true);
@@ -1133,7 +1161,8 @@ document.addEventListener('click',e=>{
   else if(d.day){sel=d.day;const x=parse(sel);SFX.key();if(x.getMonth()!==calM.getMonth()){calM=new Date(x.getFullYear(),x.getMonth(),1);renderCal(true)}else{$$('.day').forEach(c=>c.classList.toggle('sel',c.dataset.day===sel));renderDay()}}
   else if(d.togEv){const x=S.events.find(i=>i.id===d.togEv);x.done=!x.done;done(b,x.done);if(x.done)toast('¡UNO MENOS!')}
   else if(d.togTd){const x=S.todos.find(i=>i.id===d.togTd);x.done=!x.done;done(b,x.done);if(x.done){const left=S.todos.filter(t=>t.prio==='hoy'&&!t.done).length;toast(x.prio==='hoy'&&!left?'¡TERMINASTE LO DE HOY!':'¡TAREA HECHA!')}}
-  else if(d.pay){const[id,m]=d.pay.split(':');const x=S.fixed.find(i=>i.id===id);x.paid[m]=!x.paid[m];done(b,x.paid[m]);if(x.paid[m])toast(up(x.name)+' PAGADO')}
+  else if(d.pay){const[id,m]=d.pay.split(':');const x=S.fixed.find(i=>i.id===id);if(x.paid[m])delete x.paid[m];else x.paid[m]=+x.amount||true;const pg=!!x.paid[m];done(b,pg);toast(up(x.name)+(pg?' PAGADO · DESCONTADO DEL MES':' QUEDÓ PENDIENTE'))}
+  else if(d.efij){const x=S.fixed.find(i=>i.id===d.efij);openForm(null,{t:'EDITAR GASTO FIJO',v:{name:x.name,amount:x.amount,day:x.day},f:FORMS.fij.f,save:v=>{if(!(+v.amount>0)){toast('ESCRIBE CUÁNTO VALE');return false}Object.keys(x.paid).forEach(k=>{if(x.paid[k]===true)x.paid[k]=+x.amount});x.name=v.name;x.amount=+v.amount;x.day=+v.day;const k=ym(fM);if(x.paid[k])x.paid[k]=x.amount},ok:'GASTO FIJO ACTUALIZADO'})}
   else if(d.del){const[k,id]=d.del.split(':');const row=b.closest('.item');const go=()=>{S[k]=S[k].filter(i=>i.id!==id);save();render()};SFX.del();
     if(row&&!RM){row.animate([{opacity:1,transform:'none',filter:'none'},{opacity:.6,transform:'translateX(-6px) skewX(12deg)',filter:'hue-rotate(90deg)'},{opacity:0,transform:'translateX(40px) scaleY(.1)'}],{duration:320,easing:'ease-in'}).onfinish=go}else go()}
   else if(d.inc){const[id,k]=d.inc.split(':'),m=ym(fM),x=S.incomeFixed.find(i=>i.id===id);x.st=x.st||{};const cur=x.st[m]&&x.st[m].s;
@@ -1154,6 +1183,7 @@ $('#fprev').onclick=()=>{fM=new Date(fM.getFullYear(),fM.getMonth()-1,1);renderF
 $('#fnext').onclick=()=>{fM=new Date(fM.getFullYear(),fM.getMonth()+1,1);renderFin()};
 $('#ftabs').onclick=e=>{const b=e.target.closest('button');if(b){fTab=b.dataset.f;renderFin()}};
 $('#fAdd').onclick=()=>openForm(fTab);
+$('#fxForm').addEventListener('submit',e=>{e.preventDefault();if(!canEdit()){window.saicoAsk?.();return}const f=e.target,v=Object.fromEntries(new FormData(f));if(!v.name.trim())return;S.fixed.push({id:uid(),name:v.name.trim(),amount:+v.amount,day:+v.day,paid:{}});save();f.reset();render();toast('GASTO FIJO AGREGADO');SFX.ok();f.elements.name.focus({preventScroll:true})});
 document.addEventListener('change',e=>{const t=e.target.closest('[data-recd]');if(!t||!canEdit())return;const x=S.incomeFixed.find(i=>i.id===t.dataset.recd),m=ym(fM);if(x&&x.st&&x.st[m]){x.st[m].d=t.value;save();toast('FECHA DE PAGO GUARDADA')}});
 $('#fab').onclick=()=>openQA('todo');
 const sndBtn=$('#snd');sndBtn.classList.toggle('off',MUTE);
@@ -1271,7 +1301,7 @@ const GUIDE=[
  ['BIENVENIDA','TU ORGANIZADOR SAICO','<p>Aquí organizas tu agenda, tus tareas, tu dinero y tus notas en un solo lugar.</p><ul><li>Todo lo que agregues se guarda <b>solo en tu cuenta</b>.</li><li>Entra con la misma cuenta en el celular o el computador y verás lo mismo.</li><li>Arriba están las 5 <b>cámaras</b> (secciones). Esta guía te las explica rápido.</li></ul>'],
  ['CAM 01','INICIO','<ul><li>Te muestra el <b>resumen del día</b>: pendientes próximos, tareas de hoy y cómo va tu dinero del mes.</li><li>Toca el <b>✎</b> junto a tu imagen para crear tu <b>avatar pixel</b> o convertir una foto en pixel.</li><li>El botón <b>+</b> de abajo a la derecha sirve para anotar rápido una tarea, un pendiente o una nota desde cualquier sección.</li></ul>'],
  ['CAM 02','AGENDA','<ul><li>Calendario del mes: toca un día para ver lo que tienes.</li><li>Agrega <b>pendientes</b> con fecha y hora, y márcalos cuando estén listos.</li><li>Tus pagos fijos y cuotas de deudas aparecen solos en su día.</li></ul>'],
- ['CAM 03','DINERO','<ul><li><b>Ingresos fijos estimados</b>: lo que te llega cada mes. Márcalos con <b>✓</b> si llegaron o <b>✗</b> si no (se resta del estimado).</li><li><b>Comisiones / fluctuantes</b>: lo que cambia cada mes.</li><li><b>Gastos</b>, <b>gastos fijos</b> (márcalos como pagados) y <b>deudas</b>: con cuota mensual o de un solo pago. Usa ABONAR.</li><li><b>Te queda este mes</b> baja cada vez que marcas un fijo como pagado, abonas a una deuda o anotas un gasto.</li></ul>'],
+ ['CAM 03','DINERO','<ul><li><b>Ingresos fijos estimados</b>: lo que te llega cada mes. Márcalos con <b>✓</b> si llegaron o <b>✗</b> si no (se resta del estimado).</li><li><b>Comisiones / fluctuantes</b>: lo que cambia cada mes.</li><li><b>Gastos</b>, <b>gastos fijos</b> (anótalos uno por uno, márcalos como pagados y mira abajo el total del mes) y <b>deudas</b>: con cuota mensual o de un solo pago. Usa ABONAR.</li><li><b>Te queda este mes</b> baja cada vez que marcas un fijo como pagado, abonas a una deuda o anotas un gasto.</li></ul>'],
  ['CAM 04','POR HACER','<ul><li>Tus tareas en tres columnas: <b>Hoy</b>, <b>Esta semana</b> y <b>Algún día</b>.</li><li>Ponles <b>fecha límite</b> con el botón del calendario y te aviso antes de que venzan.</li><li>Tócalas para marcarlas como hechas.</li></ul>'],
  ['CAM 05','NOTAS','<ul><li>Ideas y apuntes rápidos con colores.</li><li>Puedes <b>fijarlas</b> arriba, buscarlas o convertir una nota en tarea.</li><li>Toca el texto de una nota para editarla.</li></ul>'],
  ['AVISOS Y CUENTA','LISTO PARA EMPEZAR','<ul><li>La <b>🔔</b> activa los avisos en tu celular: agenda, tareas que vencen, pagos y el resumen de la mañana. En iPhone, abre la app desde el ícono de tu pantalla de inicio.</li><li><b>ENTRAR / SALIR</b> arriba para tu cuenta.</li><li>El <b>logo Saico</b> te devuelve al escritorio.</li><li>Puedes volver a ver esta guía en Inicio → <b>¿CÓMO FUNCIONA?</b></li></ul>']
